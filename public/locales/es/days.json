@@ -90,6 +90,10 @@
       "armed": "CTP seleccionado: toca un agente para aplicarlo.",
       "remove": "Quitar CTP"
     },
+    "strikerPalette": {
+      "title": "Strikers",
+      "hint": "Arrastra un Striker hasta un personaje de tu equipo."
+    },
     "dnd": {
       "instructions": "Para tomar un CTP, pulsa espacio o enter. Usa las flechas para moverlo y espacio o enter para soltarlo sobre un agente. Esc cancela.",
       "pickup": "CTP {{name}} tomado.",
@@ -114,7 +118,8 @@
       "pick": "Elegir Striker (opcional)",
       "remove": "Quitar Striker",
       "none": "Ningún personaje disponible",
-      "metaWas": "Meta: {{name}}"
+      "metaWas": "Meta: {{name}}",
+      "sameAgent": "El Striker debe ser otro personaje (y la posición debe tener a alguien)."
     },
     "dayCtp": {
       "slot": "CTP {{n}} del personaje · vale en todos los días con el CTP {{n}}",

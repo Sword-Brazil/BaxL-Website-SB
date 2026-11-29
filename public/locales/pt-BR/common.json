@@ -386,5 +386,9 @@
     "autoCheck": "Esta tela confere sozinha a cada 30 segundos e volta para o site assim que tudo estiver pronto.",
     "retry": "Tentar agora",
     "checking": "Conferindo…"
+  },
+  "strikerPalette": {
+    "search": "Buscar Striker",
+    "none": "Nenhum Striker encontrado"
   }
 }

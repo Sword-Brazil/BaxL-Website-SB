@@ -100,6 +100,8 @@
     "pickStriker": "Pick a Striker",
     "removeStriker": "Remove Striker",
     "strikerHelp": "Support unlocked at Transcendence 4: joins the fight and uses a single skill for extra damage.",
+    "strikerPalette": "Drag a Striker onto the damage dealer",
+    "strikerSameAgent": "The Striker must be another character",
     "seasonStrikersHelp": "Striker per season (optional): without the season's one, the one above applies.",
     "currentSeason": "current",
     "video": "Team video",

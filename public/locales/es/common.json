@@ -386,5 +386,9 @@
     "autoCheck": "Esta pantalla vuelve a comprobar cada 30 segundos y te lleva de vuelta al sitio en cuanto todo esté listo.",
     "retry": "Intentar ahora",
     "checking": "Comprobando…"
+  },
+  "strikerPalette": {
+    "search": "Buscar Striker",
+    "none": "Ningún Striker encontrado"
   }
 }

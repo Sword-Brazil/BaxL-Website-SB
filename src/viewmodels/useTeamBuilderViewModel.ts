@@ -237,6 +237,21 @@ export function useTeamBuilderViewModel({
     armedCtp,
     armCtp: (ctpId: string | null) => setArmedCtp((cur) => (cur === ctpId ? null : ctpId)),
     dropCtp: (slot: Slot, ctpId: string) => equipOnSlot(slot, ctpId),
+    /** Paleta de Strikers (arrastar no PC): os Striker meta liberados para a equipe. */
+    strikerPalette: metaStrikerOptions(
+      catalog.agents
+        .filter((a) => a.active)
+        .flatMap((agent) => agent.uniforms.filter((u) => u.active && pool.has(u.id)).map((uniform) => ({ agent, uniform }))),
+      hasMetaStrikerTags(catalog.agents),
+    ),
+    /** Solta um Striker no personagem; false se a posição está vazia ou é o próprio personagem. */
+    dropStriker: (slot: Slot, strikerUniformId: string) => {
+      const pick = team[slot];
+      if (!pick || agentIdOf(pick.uniformId) === agentIdOf(strikerUniformId)) return false;
+      store.setStriker(teamKey, slot, strikerUniformId);
+      mirror();
+      return true;
+    },
     tapSlot: (slot: Slot) => {
       if (armedCtp && team[slot]) {
         equipOnSlot(slot, armedCtp);

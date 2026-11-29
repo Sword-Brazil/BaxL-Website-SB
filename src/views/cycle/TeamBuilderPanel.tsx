@@ -51,6 +51,7 @@ import { LoadingState } from "@/views/shared/LoadingState";
 import { MemberChip } from "@/views/shared/MemberChip";
 import { UniformPicker } from "@/views/shared/UniformPicker";
 import { useCtpNames } from "@/viewmodels/useCtpNames";
+import { StrikerDragOverlay, StrikerPalette } from "@/views/shared/StrikerPalette";
 
 const STATUS_VARIANT: Record<SlotStatus, "brazil" | "antihero" | "villain"> = {
   MATCH: "brazil",
@@ -315,6 +316,7 @@ export function TeamBuilderPanel(props: { teamKey: TeamKey; criteria: Criterion[
   const names = useCtpNames();
   const vm = useTeamBuilderViewModel(props);
   const [draggingCtp, setDraggingCtp] = useState<string | null>(null);
+  const [draggingStriker, setDraggingStriker] = useState<string | null>(null);
   const { ref: exportRef, exportPng, isExporting } = useExportImageViewModel(`minha-equipe-${props.teamKey}`);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -322,8 +324,11 @@ export function TeamBuilderPanel(props: { teamKey: TeamKey; criteria: Criterion[
     useSensor(KeyboardSensor),
   );
 
+  // O arraste pode ser de um CTP ou de um Striker (pelo prefixo do id).
   const ctpName = (id: unknown) => {
-    const ctp = vm.catalog.ctpById(String(id).split(":")[1]);
+    const [prefix, itemId] = String(id).split(":");
+    if (prefix === "striker-aside") return vm.catalog.uniformById(itemId)?.agent.name ?? "";
+    const ctp = vm.catalog.ctpById(itemId);
     return ctp ? names.ctpName(ctp) : "";
   };
   const slotName = (id: unknown) => t(`common:team.slots.${String(id).replace("slot:", "")}`);
@@ -336,12 +341,21 @@ export function TeamBuilderPanel(props: { teamKey: TeamKey; criteria: Criterion[
         : t("days:myTeam.dnd.dropNone", { name: ctpName(active.id) }),
     onDragCancel: () => t("days:myTeam.dnd.cancel"),
   };
-  const onDragStart = ({ active }: DragStartEvent) => setDraggingCtp(String(active.data.current?.ctpId ?? ""));
+  const onDragStart = ({ active }: DragStartEvent) => {
+    const striker = active.data.current?.strikerUniformId;
+    if (striker) setDraggingStriker(String(striker));
+    else setDraggingCtp(String(active.data.current?.ctpId ?? ""));
+  };
   // Soltar fora de um personagem não altera nada.
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     setDraggingCtp(null);
+    setDraggingStriker(null);
     if (!over) return;
-    vm.dropCtp(String(over.id).replace("slot:", "") as Slot, String(active.data.current?.ctpId ?? ""));
+    const slot = String(over.id).replace("slot:", "") as Slot;
+    const striker = active.data.current?.strikerUniformId;
+    if (striker) {
+      if (!vm.dropStriker(slot, String(striker))) toast.warning(t("days:myTeam.striker.sameAgent"));
+    } else vm.dropCtp(slot, String(active.data.current?.ctpId ?? ""));
   };
 
   if (!vm.hydrated || vm.catalog.isLoading) {
@@ -459,7 +473,7 @@ export function TeamBuilderPanel(props: { teamKey: TeamKey; criteria: Criterion[
           <div ref={exportRef} className="rounded-xl bg-card">
             <ul className="flex flex-col gap-2">
               {vm.slots.map((slot) => (
-                <SlotRow key={slot.slot} vm={vm} slot={slot} dragging={!!draggingCtp} />
+                <SlotRow key={slot.slot} vm={vm} slot={slot} dragging={!!draggingCtp || !!draggingStriker} />
               ))}
             </ul>
           </div>
@@ -477,6 +491,20 @@ export function TeamBuilderPanel(props: { teamKey: TeamKey; criteria: Criterion[
               <CtpPalette ctps={vm.catalog.ctps.filter((ctp) => ctp.active)} armedCtp={vm.armedCtp} onArm={vm.armCtp} idPrefix="ctp-aside" />
             </CardContent>
           </Card>
+          {vm.strikerPalette.length > 0 && (
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <ZapIcon className="size-4 text-spark" />
+                  {t("days:myTeam.strikerPalette.title")}
+                </CardTitle>
+                <CardDescription>{t("days:myTeam.strikerPalette.hint")}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <StrikerPalette options={vm.strikerPalette} idPrefix="striker-aside" />
+              </CardContent>
+            </Card>
+          )}
           {vm.suggestion && (
             <Card size="sm">
               <CardHeader>
@@ -505,6 +533,7 @@ export function TeamBuilderPanel(props: { teamKey: TeamKey; criteria: Criterion[
       </div>
 
       <CtpDragOverlay ctp={vm.catalog.ctpById(draggingCtp)} />
+      <StrikerDragOverlay item={draggingStriker ? vm.catalog.uniformById(draggingStriker) : null} />
 
     </DndContext>
   );

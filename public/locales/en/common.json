@@ -386,5 +386,9 @@
     "autoCheck": "This screen checks again every 30 seconds and takes you back to the site as soon as everything is ready.",
     "retry": "Try now",
     "checking": "Checking…"
+  },
+  "strikerPalette": {
+    "search": "Search Striker",
+    "none": "No Striker found"
   }
 }

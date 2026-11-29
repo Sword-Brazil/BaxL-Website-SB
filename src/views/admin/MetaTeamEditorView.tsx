@@ -1,4 +1,7 @@
 import type * as React from "react";
+import { useState } from "react";
+import { DndContext, KeyboardSensor, PointerSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
+import { toast } from "sonner";
 import Link from "next/link";
 import { useTranslation } from "next-i18next/pages";
 import { ExternalLinkIcon, Link2Icon, PencilIcon, PlusIcon, SwordIcon, Trash2Icon, TriangleAlertIcon, XIcon, ZapIcon } from "lucide-react";
@@ -22,7 +25,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
 import { Textarea } from "@/components/ui/textarea";
-import { DISPLAY_SLOTS, SEASONS, type SeasonId } from "@/models/domain/enums";
+import { DISPLAY_SLOTS, SEASONS, type SeasonId, type Slot } from "@/models/domain/enums";
 import type { Agent } from "@/models/domain/types";
 import { hasMetaStrikerTags, metaStrikerOptions } from "@/models/rules/striker";
 import type { CatalogViewModel, UniformRef } from "@/viewmodels/useCatalogViewModel";
@@ -41,6 +44,7 @@ import { QueryState } from "@/views/shared/QueryState";
 import { RestrictionBadges } from "@/views/shared/RestrictionBadges";
 import { SeasonLabel } from "@/views/shared/BossEffect";
 import { UniformPicker } from "@/views/shared/UniformPicker";
+import { StrikerDragOverlay, StrikerPalette } from "@/views/shared/StrikerPalette";
 import { useCtpNames } from "@/viewmodels/useCtpNames";
 
 /** Strikers possíveis para um Causador de Dano: trajes ativos dos outros personagens marcados como Striker meta. */
@@ -287,12 +291,24 @@ function DamageDealerToggle({
   );
 }
 
+/** Cartão de um membro da equipe: recebe o Striker arrastado da paleta (só o Causador de Dano). */
+function MemberDropCard({ slot, accepts, className, children }: { slot: string; accepts: boolean; className?: string; children: React.ReactNode }) {
+  const { setNodeRef, isOver, active } = useDroppable({ id: `member:${slot}`, disabled: !accepts });
+  return (
+    <div ref={setNodeRef} className={cn(className, accepts && active && "ring-2 ring-spark/40", isOver && "ring-spark bg-spark/10")}>
+      {children}
+    </div>
+  );
+}
+
 /** Equipes do escopo. Dias de BAX/BAL: quadro do ciclo inteiro; BAL livre e BAI: lista do escopo. */
 export function MetaTeamEditorView({ scopeVm, freeSync = false }: { scopeVm: MetaScopeViewModel; freeSync?: boolean }) {
   const { t } = useTranslation(["admin", "common"]);
   const vm = useMetaTeamEditorViewModel(scopeVm, { saved: t("admin:common.saved"), deleted: t("admin:metas.deleted") });
   const { catalog } = scopeVm;
   const rotations = useRotationsViewModel();
+  const [draggingStriker, setDraggingStriker] = useState<string | null>(null);
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor));
 
   return (
     <div className="flex flex-col gap-4">
@@ -382,6 +398,20 @@ export function MetaTeamEditorView({ scopeVm, freeSync = false }: { scopeVm: Met
             )}
           </DialogHeader>
           {vm.draft && (
+            <DndContext
+              sensors={sensors}
+              onDragStart={({ active }) => setDraggingStriker(String(active.data.current?.strikerUniformId ?? "") || null)}
+              onDragCancel={() => setDraggingStriker(null)}
+              onDragEnd={({ active, over }) => {
+                setDraggingStriker(null);
+                const striker = active.data.current?.strikerUniformId;
+                if (!over || !striker) return;
+                const slot = String(over.id).replace("member:", "") as Slot;
+                const own = catalog.uniformById(vm.draft!.members[slot].uniformId ?? "")?.agent.id;
+                if (own === catalog.uniformById(String(striker))?.agent.id) toast.warning(t("admin:metas.strikerSameAgent"));
+                else vm.setMember(slot, { strikerUniformId: String(striker) });
+              }}
+            >
             <form
               id="meta-team-form"
               className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6"
@@ -397,11 +427,21 @@ export function MetaTeamEditorView({ scopeVm, freeSync = false }: { scopeVm: Met
                     <AlertTitle>{vm.error}</AlertTitle>
                   </Alert>
                 )}
+                {/* PC: arrastar um Striker até o Causador de Dano (no celular, o seletor de cada um). */}
+                <div className="hidden flex-col gap-1.5 rounded-lg border border-dashed border-spark/40 p-3 sm:flex">
+                  <p className="flex items-center gap-1 text-xs font-medium text-spark">
+                    <ZapIcon className="size-3.5" />
+                    {t("admin:metas.strikerPalette")}
+                  </p>
+                  <StrikerPalette options={strikerOptions(catalog, undefined)} idPrefix="striker-meta" />
+                </div>
                 {DISPLAY_SLOTS.map((slot) => {
                   const member = vm.draft!.members[slot];
                   return (
-                    <div
+                    <MemberDropCard
                       key={slot}
+                      slot={slot}
+                      accepts={member.isDamageDealer && !!member.uniformId}
                       className={cn(
                         "grid gap-2 rounded-lg border p-3 sm:grid-cols-[1fr_14rem]",
                         slot === "SOLO" ? "energy-glow border-energy/40 bg-energy/5" : "border-energy/10",
@@ -457,7 +497,7 @@ export function MetaTeamEditorView({ scopeVm, freeSync = false }: { scopeVm: Met
                           ) : null
                         }
                       />
-                    </div>
+                    </MemberDropCard>
                   );
                 })}
                 <Field orientation="horizontal">
@@ -493,6 +533,8 @@ export function MetaTeamEditorView({ scopeVm, freeSync = false }: { scopeVm: Met
                 </Field>
               </FieldGroup>
             </form>
+            <StrikerDragOverlay item={draggingStriker ? catalog.uniformById(draggingStriker) : null} />
+            </DndContext>
           )}
           <DialogFooter className="mx-0 mb-0 shrink-0 flex-row justify-end rounded-none border-t border-energy/15 px-4 py-3 sm:px-6">
             <Button variant="outline" onClick={vm.close}>
