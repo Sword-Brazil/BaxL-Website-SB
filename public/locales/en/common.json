@@ -387,7 +387,13 @@
     "autoCheck": "This screen checks again every 30 seconds and takes you back to the site as soon as everything is ready.",
     "retry": "Try now",
     "checking": "Checking…",
-    "until": "Expected back: {{time}} (Brasília time)"
+    "until": "Expected back: {{time}} (Brasília time)",
+    "adminLogin": "I'm an admin: sign in",
+    "adminBanner": {
+      "title": "Maintenance mode is on",
+      "text": "Only admins can see the site; other players see the maintenance screen.",
+      "link": "Turn it off in Notices"
+    }
   },
   "strikerPalette": {
     "search": "Search Striker",

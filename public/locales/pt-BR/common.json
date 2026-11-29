@@ -387,7 +387,13 @@
     "autoCheck": "Esta tela confere sozinha a cada 30 segundos e volta para o site assim que tudo estiver pronto.",
     "retry": "Tentar agora",
     "checking": "Conferindo…",
-    "until": "Previsão de volta: {{time}} (Brasília)"
+    "until": "Previsão de volta: {{time}} (Brasília)",
+    "adminLogin": "Sou admin: entrar",
+    "adminBanner": {
+      "title": "Modo manutenção ligado",
+      "text": "Só os admins estão vendo o site; os outros jogadores veem a tela de manutenção.",
+      "link": "Desligar em Avisos"
+    }
   },
   "strikerPalette": {
     "search": "Buscar Striker",

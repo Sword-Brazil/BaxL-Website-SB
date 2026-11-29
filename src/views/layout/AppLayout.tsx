@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useTranslation } from "next-i18next/pages";
 import { useTheme } from "next-themes";
-import { BellIcon, CircleHelpIcon, CloudCheckIcon, LanguagesIcon, LogInIcon, LogOutIcon, MenuIcon, MoonIcon, ShieldIcon, SunIcon, UserRoundIcon } from "lucide-react";
+import { BellIcon, CircleHelpIcon, CloudCheckIcon, HammerIcon, LanguagesIcon, LogInIcon, LogOutIcon, MenuIcon, MoonIcon, ShieldIcon, SunIcon, UserRoundIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -32,6 +32,9 @@ import { SecurityNotices } from "./SecurityNotices";
 import { NicknameMenu } from "./NicknameMenu";
 import { SelectionsSyncDialog } from "./SelectionsSyncDialog";
 import { SupportButton, SupportFooter } from "./SupportFooter";
+import { useQuery } from "@tanstack/react-query";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { pushApi } from "@/models/api/push";
 
 const NAV = [
   { href: "/", key: "battle" },
@@ -189,13 +192,34 @@ function AccountMenu() {
   );
 }
 
+/** Admin com o modo manutenção ligado: ele usa o site, mas lembra que os outros estão bloqueados. */
+function AdminMaintenanceBanner() {
+  const { t } = useTranslation("common");
+  const { isAdmin } = useAuthViewModel();
+  const state = useQuery({ queryKey: ["maintenance"], queryFn: pushApi.maintenance, enabled: isAdmin, refetchInterval: 60_000 });
+  if (!isAdmin || !state.data?.on) return null;
+  return (
+    <Alert className="mb-4 border-destructive/40 bg-destructive/5">
+      <HammerIcon className="text-destructive" />
+      <AlertTitle className="whitespace-normal">{t("maintenance.adminBanner.title")}</AlertTitle>
+      <AlertDescription>
+        {t("maintenance.adminBanner.text")}{" "}
+        <Link href="/admin/avisos" className="font-medium text-energy hover:underline">
+          {t("maintenance.adminBanner.link")}
+        </Link>
+      </AlertDescription>
+    </Alert>
+  );
+}
+
 export function AppLayout({ title, children, wide = false }: { title?: string; children: ReactNode; wide?: boolean }) {
   const { t } = useTranslation("common");
   const { pathname } = useRouter();
   // Site privado: quem ainda não entrou (só vê a tela de login) não tem navegação.
   const { isLoggedIn } = useAuthViewModel();
   // Banco e código fora de sincronia: a tela de manutenção ocupa o lugar de qualquer página.
-  const maintenance = useCriticalErrorStore((s) => s.kind === "MAINTENANCE");
+  // A tela de login nunca fica coberta: é por ela que o admin entra durante a manutenção.
+  const maintenance = useCriticalErrorStore((s) => s.kind === "MAINTENANCE") && pathname !== "/entrar";
   const pageTitle = title ? `${title} · ${t("brand.name")}` : t("brand.title");
 
   return (
@@ -284,6 +308,7 @@ export function AppLayout({ title, children, wide = false }: { title?: string; c
             <MaintenanceScreen />
           ) : (
             <>
+              <AdminMaintenanceBanner />
               <CriticalErrorBanner />
               <SecurityNotices />
               {children}

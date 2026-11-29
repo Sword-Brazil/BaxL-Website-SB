@@ -2,7 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { maintenancePush, metaUpdatedPush } from "@/models/rules/pushMessages";
 import type { MaintenanceInput } from "@/models/schemas/push";
 import { prisma } from "@/server/db";
-import { HttpError } from "@/server/http";
+import { HttpError, isSchemaMismatch } from "@/server/http";
 import { getSessionUser, hasRole } from "@/server/session";
 import { sendPush } from "./pushService";
 
@@ -18,10 +18,14 @@ let cache: { at: number; state: MaintenanceState } | null = null;
 
 export async function getMaintenance(): Promise<MaintenanceState> {
   if (cache && Date.now() - cache.at < TTL_MS) return cache.state;
-  const s = await prisma.settings.findUnique({
-    where: { id: 1 },
-    select: { maintenance: true, maintenanceMessage: true, maintenanceUntil: true },
-  });
+  // Banco ainda sem as colunas da manutenção (migração pendente): conta como desligada, senão toda
+  // rota cairia em "manutenção", login inclusive.
+  const s = await prisma.settings
+    .findUnique({ where: { id: 1 }, select: { maintenance: true, maintenanceMessage: true, maintenanceUntil: true } })
+    .catch((e) => {
+      if (isSchemaMismatch(e)) return null;
+      throw e;
+    });
   const state = { on: !!s?.maintenance, message: s?.maintenanceMessage ?? null, until: s?.maintenanceUntil?.toISOString() ?? null };
   cache = { at: Date.now(), state };
   return state;

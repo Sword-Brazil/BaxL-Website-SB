@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getMe, postLogin, postLogout, putRemoteSelections } from "@/models/api/auth";
 import type { LoginInput } from "@/models/schemas/auth";
+import { useCriticalErrorStore } from "./stores/criticalErrorStore";
 import { useSelectionsStore } from "./stores/selectionsStore";
 import { NOTICES_KEY } from "./useNotify";
 
@@ -20,6 +21,11 @@ export function useAuthViewModel() {
     onSuccess: (user) => {
       qc.setQueryData(["me"], user);
       qc.invalidateQueries({ queryKey: NOTICES_KEY });
+      // A manutenção vista antes de entrar não vale para o admin: recarrega tudo com a sessão nova.
+      if (user.role === "ADMIN") {
+        useCriticalErrorStore.getState().clear();
+        qc.invalidateQueries();
+      }
     },
   });
 
