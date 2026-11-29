@@ -7,6 +7,7 @@ export const catalogRepository = {
       include: { uniforms: { orderBy: { name: "asc" } } },
     }),
   listCtps: () => prisma.ctp.findMany(),
+  listCtpTypes: () => prisma.ctpType.findMany({ orderBy: [{ position: "asc" }, { createdAt: "asc" }] }),
   /** Causadores de Dano das equipes Meta, com o lugar da equipe (para os modos em que pontuam). */
   listDamageDealers: () =>
     prisma.metaTeamMember.findMany({

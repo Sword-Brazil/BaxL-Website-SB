@@ -1,5 +1,5 @@
-import { CTP_QUALITIES, CTP_TYPES, type AttackType, type BossEffect, type CtpQuality, type CtpType, type Gender, type Side, type Species } from "@/models/domain/enums";
-import type { Agent, Catalog, Ctp } from "@/models/domain/types";
+import { CTP_QUALITIES, type AttackType, type BossEffect, type CtpQuality, type Gender, type Side, type Species } from "@/models/domain/enums";
+import type { Agent, Catalog, Ctp, CtpTypeInfo } from "@/models/domain/types";
 import { modeOfTeam, sortModes } from "@/models/rules/scoringModes";
 import { catalogRepository } from "@/server/repositories/catalogRepository";
 
@@ -9,11 +9,24 @@ import { catalogRepository } from "@/server/repositories/catalogRepository";
  * Telas de escolha filtram `active: true`.
  */
 export async function getCatalog(): Promise<Catalog> {
-  const [agents, ctps, dealers] = await Promise.all([
+  const [agents, ctps, dealers, typeRows] = await Promise.all([
     catalogRepository.listAgents(),
     catalogRepository.listCtps(),
     catalogRepository.listDamageDealers(),
+    catalogRepository.listCtpTypes(),
   ]);
+  const ctpTypes = typeRows.map(
+    (t): CtpTypeInfo => ({
+      code: t.code,
+      name: t.name,
+      nameEn: t.nameEn,
+      colors: { NORMAL: t.colorNormal, MIGHTY: t.colorMighty, BRILLIANT: t.colorBrilliant },
+      position: t.position,
+      active: t.active,
+    }),
+  );
+  const typeOf = new Map(ctpTypes.map((t) => [t.code, t]));
+  const typeOrder = (code: string) => (typeOf.has(code) ? ctpTypes.indexOf(typeOf.get(code)!) : ctpTypes.length);
   // Modos em que cada personagem é Causador de Dano nas equipes Meta.
   const detected = new Map<string, Set<string>>();
   for (const d of dealers) {
@@ -56,11 +69,19 @@ export async function getCatalog(): Promise<Catalog> {
       };
     }),
     ctps: ctps
-      .map((c): Ctp => ({ id: c.id, type: c.type as CtpType, quality: c.quality as CtpQuality, imagePath: c.imagePath, active: c.active }))
-      .sort(
-        (x, y) =>
-          CTP_TYPES.indexOf(x.type) - CTP_TYPES.indexOf(y.type) ||
-          CTP_QUALITIES.indexOf(x.quality) - CTP_QUALITIES.indexOf(y.quality),
-      ),
+      .map((c): Ctp => {
+        const quality = c.quality as CtpQuality;
+        const type = typeOf.get(c.type);
+        return {
+          id: c.id,
+          type: c.type,
+          quality,
+          imagePath: c.imagePath,
+          active: c.active,
+          ...(type ? { color: type.colors[quality], typeName: type.name, typeNameEn: type.nameEn } : {}),
+        };
+      })
+      .sort((x, y) => typeOrder(x.type) - typeOrder(y.type) || CTP_QUALITIES.indexOf(x.quality) - CTP_QUALITIES.indexOf(y.quality)),
+    ctpTypes,
   };
 }

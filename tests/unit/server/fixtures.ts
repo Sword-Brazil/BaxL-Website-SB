@@ -1,8 +1,20 @@
+import { CTP_COLORS } from "@/models/domain/ctpColors";
 import { BATTLE_DAY_NUMBERS, CTP_QUALITIES, CTP_TYPES, DAY_MODES } from "@/models/domain/enums";
 import { prisma } from "@/server/db";
 
 /** Dias de BAX/BAL e os 21 CTPs, como no seed. */
 export async function seedBase() {
+  // Os 6 tipos do lançamento (a migração os cria; a limpeza entre testes apaga).
+  await prisma.ctpType.createMany({
+    data: CTP_TYPES.map((code, i) => ({
+      code,
+      name: code,
+      colorNormal: CTP_COLORS[code].NORMAL,
+      colorMighty: CTP_COLORS[code].MIGHTY,
+      colorBrilliant: CTP_COLORS[code].BRILLIANT,
+      position: i + 1,
+    })),
+  });
   await prisma.ctp.createMany({
     data: CTP_TYPES.flatMap((type) =>
       CTP_QUALITIES.map((quality) => ({ type, quality, imagePath: `/assets/ctp/${type.toLowerCase()}.png` })),

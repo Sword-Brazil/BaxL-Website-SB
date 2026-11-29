@@ -234,7 +234,8 @@
     "uniformRequired": "Add at least one uniform",
     "uniformRepeated": "Repeated uniform",
     "rotationVideo": "Invalid video link: use an https YouTube link or a .mp4/.webm file",
-    "rotationRequired": "Write the rotation"
+    "rotationRequired": "Write the rotation",
+    "color": "Use a color in the #RRGGBB format"
   },
   "security": {
     "label": "Account security notices",

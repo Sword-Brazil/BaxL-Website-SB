@@ -5,12 +5,13 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ctpColor } from "@/models/domain/ctpColors";
-import { CTP_TYPES } from "@/models/domain/enums";
 import type { Ctp } from "@/models/domain/types";
+import { ctpTypesOf } from "@/models/rules/ctpTypes";
+import { useCtpNames } from "@/viewmodels/useCtpNames";
 import { CtpBadge } from "./CtpBadge";
 
 /**
- * Gaveta com todos os CTPs (6 tipos × 3 qualidades) em botões grandes, com rolagem vertical:
+ * Gaveta com todos os CTPs (cada tipo × 3 qualidades) em botões grandes, com rolagem vertical:
  * tocar equipa e fecha. Caminho principal no celular, onde arrastar não é prático.
  */
 export function CtpPicker({
@@ -29,6 +30,7 @@ export function CtpPicker({
   children: ReactNode;
 }) {
   const { t } = useTranslation("common");
+  const { typeName } = useCtpNames();
   const [open, setOpen] = useState(false);
   const pick = (ctpId: string | null) => {
     onChange(ctpId);
@@ -52,12 +54,11 @@ export function CtpPicker({
               {t("ctpPicker.remove")}
             </Button>
           )}
-          {CTP_TYPES.map((type) => {
-            const ofType = ctps.filter((c) => c.type === type);
-            if (!ofType.length) return null;
+          {ctpTypesOf(ctps).map((type) => {
+            const ofType = ctps.filter((c) => c.type === type.code);
             return (
-              <section key={type} className="flex flex-col gap-1.5">
-                <h3 className="font-heading text-xs tracking-wider text-muted-foreground uppercase">{t(`ctp.${type}`)}</h3>
+              <section key={type.code} className="flex flex-col gap-1.5">
+                <h3 className="font-heading text-xs tracking-wider text-muted-foreground uppercase">{typeName(type)}</h3>
                 <div className="grid grid-cols-3 gap-2">
                   {ofType.map((ctp) => {
                     const selected = ctp.id === value;

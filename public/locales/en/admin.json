@@ -179,7 +179,19 @@
     "deactivate": "Deactivate",
     "delete": "Delete CTP",
     "deleteConfirm": "Delete {{name}} for good? Meta teams and reserves recommending it will have no CTP. This can't be undone.",
-    "deleted": "CTP deleted"
+    "deleted": "CTP deleted",
+    "types": {
+      "help": "A new CTP came out in the game? Register the type here (name and colors) and then add the qualities with each image.",
+      "new": "New CTP type",
+      "edit": "Edit type",
+      "newHelp": "The type shows for everyone once it has at least one CTP (quality) registered.",
+      "editHelp": "Name and colors apply to every CTP of this type.",
+      "name": "Name",
+      "nameEn": "English name (optional)",
+      "colors": "Color of each quality",
+      "colorsHelp": "They paint the character using the CTP: use shades of one hue, from lightest (Normal) to strongest (Brilliant).",
+      "active": "Active type"
+    }
   },
   "bai": {
     "title": "BAI bosses",

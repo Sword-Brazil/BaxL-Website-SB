@@ -4,6 +4,7 @@ import type {
   AgentInput,
   AgentRotationsInput,
   CtpInput,
+  CtpTypeInput,
   AssetUploadInput,
   BaiBossesInput,
   CreateUserInput,
@@ -61,6 +62,8 @@ export const adminApi = {
   createCtp: (body: CtpInput) => apiFetch<Ctp>("/api/admin/ctps", { method: "POST", body }),
   updateCtp: (id: string, body: CtpInput) => apiFetch<Ctp>(`/api/admin/ctps/${id}`, { method: "PUT", body }),
   deleteCtp: (id: string) => apiFetch<void>(`/api/admin/ctps/${id}`, { method: "DELETE" }),
+  createCtpType: (body: CtpTypeInput) => apiFetch<unknown>("/api/admin/ctp-types", { method: "POST", body }),
+  updateCtpType: (code: string, body: CtpTypeInput) => apiFetch<unknown>(`/api/admin/ctp-types/${code}`, { method: "PUT", body }),
   uploadAsset: (body: AssetUploadInput) => apiFetch<{ imagePath: string }>("/api/admin/assets", { method: "POST", body }),
 
   /** Seção da Administração no guia (Sobre): textos e marcações dos prints, só para admins. */

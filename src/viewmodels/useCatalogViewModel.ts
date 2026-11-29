@@ -47,6 +47,8 @@ export function useCatalogViewModel({ raw = false }: { raw?: boolean } = {}) {
   return {
     agents,
     ctps: query.data?.ctps ?? [],
+    /** Tipos de CTP na ordem do admin (os 6 do lançamento e os cadastrados depois). */
+    ctpTypes: query.data?.ctpTypes ?? [],
     uniformById: (id: string) => index.uniforms.get(id) ?? null,
     ctpById: (id: string | null | undefined) => (id ? (index.ctps.get(id) ?? null) : null),
     isLoading: query.isLoading,

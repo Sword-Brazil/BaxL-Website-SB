@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { BOSS_EFFECTS, CRITERION_VALUES, CTP_QUALITIES, CTP_TYPES, MODES, ROLES, SEASONS, SLOTS, UNKNOWN } from "@/models/domain/enums";
+import { BOSS_EFFECTS, CRITERION_VALUES, CTP_QUALITIES, MODES, ROLES, SEASONS, SLOTS, UNKNOWN } from "@/models/domain/enums";
 import {
   attackTypeSchema,
   criterionAttributeSchema,
+  ctpTypeSchema,
   dayModeSchema,
   dayNumberSchema,
   genderSchema,
@@ -165,12 +166,23 @@ export const AgentSchema = z.object({
 export type AgentInput = z.infer<typeof AgentSchema>;
 
 export const CtpInputSchema = z.object({
-  type: z.enum(CTP_TYPES),
+  type: ctpTypeSchema,
   quality: z.enum(CTP_QUALITIES),
   imagePath: z.string().max(300),
   active: z.boolean().optional(),
 });
 export type CtpInput = z.infer<typeof CtpInputSchema>;
+
+const hexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, { message: VALIDATION.color });
+
+/** Tipo de CTP novo (ou a edição de um): nome, nome em inglês e a cor de cada qualidade. */
+export const CtpTypeInputSchema = z.object({
+  name: z.string().trim().min(1).max(40),
+  nameEn: z.string().trim().max(40).optional().nullable(),
+  colors: z.object({ NORMAL: hexColorSchema, MIGHTY: hexColorSchema, BRILLIANT: hexColorSchema }),
+  active: z.boolean().optional(),
+});
+export type CtpTypeInput = z.infer<typeof CtpTypeInputSchema>;
 
 const hourSchema = z.number().int().min(0).max(23);
 export const SettingsSchema = z.object({

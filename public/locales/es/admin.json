@@ -179,7 +179,19 @@
     "deactivate": "Desactivar",
     "delete": "Eliminar CTP",
     "deleteConfirm": "¿Eliminar {{name}} para siempre? Los equipos Meta y reservas que lo recomiendan quedarán sin CTP. No se puede deshacer.",
-    "deleted": "CTP eliminado"
+    "deleted": "CTP eliminado",
+    "types": {
+      "help": "¿Salió un CTP nuevo en el juego? Registra el tipo aquí (nombre y colores) y luego agrega las calidades con la imagen de cada una.",
+      "new": "Nuevo tipo de CTP",
+      "edit": "Editar tipo",
+      "newHelp": "El tipo aparece para todos en cuanto tenga al menos un CTP (calidad) registrado.",
+      "editHelp": "Nombre y colores valen para todos los CTP de este tipo.",
+      "name": "Nombre",
+      "nameEn": "Nombre en inglés (opcional)",
+      "colors": "Color de cada calidad",
+      "colorsHelp": "Pintan al personaje que usa el CTP: usa tonos de un mismo color, del más claro (Normal) al más fuerte (Brillante).",
+      "active": "Tipo activo"
+    }
   },
   "bai": {
     "title": "Jefes de la BAI",

@@ -41,6 +41,7 @@ import { QueryState } from "@/views/shared/QueryState";
 import { RestrictionBadges } from "@/views/shared/RestrictionBadges";
 import { SeasonLabel } from "@/views/shared/BossEffect";
 import { UniformPicker } from "@/views/shared/UniformPicker";
+import { useCtpNames } from "@/viewmodels/useCtpNames";
 
 /** Strikers possíveis para um Causador de Dano: trajes ativos dos outros personagens marcados como Striker meta. */
 const strikerOptions = (catalog: CatalogViewModel, agentId: string | undefined): UniformRef[] =>
@@ -202,6 +203,7 @@ function MemberCtps({
   onChange: (patch: Partial<MemberDraft>) => void;
 }) {
   const { t } = useTranslation(["admin", "common"]);
+  const names = useCtpNames();
   const agentName = member.uniformId ? catalog.uniformById(member.uniformId)?.agent.name : undefined;
   const legacy = member.ctpSlot === null ? catalog.ctpById(member.ctpId) : null;
   return (
@@ -236,7 +238,7 @@ function MemberCtps({
       />
       {legacy && (
         <FieldDescription className="text-antihero">
-          {t("admin:metas.legacyCtp", { ctp: `${t(`common:ctp.${legacy.type}`)} · ${t(`common:quality.${legacy.quality}`)}` })}
+          {t("admin:metas.legacyCtp", { ctp: names.ctpName(legacy) })}
         </FieldDescription>
       )}
       <FieldDescription>{t("admin:metas.ctpsHelp")}</FieldDescription>

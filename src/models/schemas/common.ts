@@ -3,7 +3,6 @@ import {
   ATTACK_TYPES,
   CRITERION_ATTRIBUTES,
   CTP_QUALITIES,
-  CTP_TYPES,
   CYCLE_LENGTH,
   DAY_MODES,
   GENDERS,
@@ -26,7 +25,8 @@ export const sideSchema = z.enum(SIDES);
 export const speciesSchema = z.enum(SPECIES);
 export const attackTypeSchema = z.enum(ATTACK_TYPES);
 export const criterionAttributeSchema = z.enum(CRITERION_ATTRIBUTES);
-export const ctpTypeSchema = z.enum(CTP_TYPES);
+/** Código de tipo de CTP (os do lançamento ou um cadastrado): o servidor confere se existe. */
+export const ctpTypeSchema = z.string().regex(/^[A-Z][A-Z0-9_]{1,29}$/);
 export const ctpQualitySchema = z.enum(CTP_QUALITIES);
 export const slotSchema = z.enum(SLOTS);
 export const teamScopeSchema = z.enum(TEAM_SCOPES);

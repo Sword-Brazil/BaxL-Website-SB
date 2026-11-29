@@ -63,6 +63,21 @@ model Uniform {
   @@unique([agentId, slug])
 }
 
+// Tipo de CTP (Fúria, Liberação...): os 6 do lançamento e os novos que o admin cadastra.
+// `code` é o que fica em Ctp.type; as 3 cores (uma por qualidade) "pintam" quem usa o CTP.
+model CtpType {
+  code           String   @id
+  name           String
+  nameEn         String?
+  colorNormal    String
+  colorMighty    String
+  colorBrilliant String
+  position       Int      @default(0)
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
 model Ctp {
   id              String           @id @default(cuid())
   type            String

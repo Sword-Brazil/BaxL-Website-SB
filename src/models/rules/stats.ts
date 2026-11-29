@@ -168,14 +168,16 @@ export function ctpUsage(
   equipped: { agentId: string; ctpId: string; slot: 1 | 2 }[],
   ctpOf: (ctpId: string) => { type: CtpType; quality: CtpQuality } | null,
   agentName: (agentId: string) => string | undefined,
+  /** Tipos na ordem do admin (os do lançamento, se não vier). Tipo fora da lista entra no fim. */
+  types: readonly CtpType[] = CTP_TYPES,
 ): CtpUsage[] {
-  const rows = new Map<CtpType, CtpUsage>(
-    CTP_TYPES.map((type) => [type, { type, counts: { NORMAL: 0, MIGHTY: 0, BRILLIANT: 0 }, total: 0, agents: [] }]),
-  );
+  const empty = (type: CtpType): CtpUsage => ({ type, counts: { NORMAL: 0, MIGHTY: 0, BRILLIANT: 0 }, total: 0, agents: [] });
+  const rows = new Map<CtpType, CtpUsage>(types.map((type) => [type, empty(type)]));
   for (const { agentId, ctpId, slot } of equipped) {
     const ctp = ctpOf(ctpId);
     const name = agentName(agentId);
     if (!ctp || !name) continue;
+    if (!rows.has(ctp.type)) rows.set(ctp.type, empty(ctp.type));
     const row = rows.get(ctp.type)!;
     row.counts[ctp.quality]++;
     row.total++;

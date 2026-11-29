@@ -71,6 +71,7 @@ export const seasonAfter = (season: SeasonId, cycles: number): SeasonId =>
 export const seasonOfEffect = (effect: BossEffect): SeasonId =>
   SEASONS.find((s) => SEASON_EFFECTS[s].BAX === effect || SEASON_EFFECTS[s].BAL === effect)!;
 
+/** Os 6 tipos de CTP do lançamento (o admin cadastra outros na tabela CtpType). */
 export const CTP_TYPES = [
   "RAGE", // Fúria
   "LIBERATION", // Liberação
@@ -79,7 +80,8 @@ export const CTP_TYPES = [
   "JUDGEMENT", // Julgamento
   "ASCENT", // Salto
 ] as const;
-export type CtpType = (typeof CTP_TYPES)[number];
+/** Código do tipo de CTP: um dos do lançamento ou um cadastrado depois (ex.: "FOCUS"). */
+export type CtpType = string;
 
 export const CTP_QUALITIES = ["NORMAL", "MIGHTY", "BRILLIANT"] as const;
 export type CtpQuality = (typeof CTP_QUALITIES)[number];

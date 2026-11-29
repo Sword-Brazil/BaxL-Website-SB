@@ -3,6 +3,7 @@ import { ChevronDownIcon } from "lucide-react";
 import type { Ctp } from "@/models/domain/types";
 import { CtpBadge } from "./CtpBadge";
 import { CtpPicker } from "./CtpPicker";
+import { useCtpNames } from "@/viewmodels/useCtpNames";
 
 /** Campo de CTP com cara de select que abre a gaveta com todos os CTPs (boa no celular). */
 export function CtpSelect({
@@ -22,7 +23,7 @@ export function CtpSelect({
   ariaLabel?: string;
   targetName?: string;
 }) {
-  const { t } = useTranslation("common");
+  const names = useCtpNames();
   const active = ctps.filter((c) => c.active);
   const current = ctps.find((c) => c.id === value) ?? null;
   return (
@@ -36,7 +37,7 @@ export function CtpSelect({
           <>
             <CtpBadge ctp={current} size="xs" />
             <span className="min-w-0 flex-1 truncate">
-              {t(`ctp.${current.type}`)} · {t(`quality.${current.quality}`)}
+              {names.ctpName(current)}
             </span>
           </>
         ) : (

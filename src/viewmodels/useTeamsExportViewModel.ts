@@ -9,6 +9,7 @@ import { useContentLang } from "./useContentLang";
 import type { UserTeam } from "@/models/schemas/selections";
 import { useSelectionsStore } from "./stores/selectionsStore";
 import type { CycleViewModel } from "./useCycleViewModel";
+import { useCtpNames } from "./useCtpNames";
 
 /** Tabela completa (Meta, Alternativas e a equipe do jogador), só as Metas ou só as equipes do jogador. */
 export type ExportScope = "all" | "meta" | "mine";
@@ -26,6 +27,7 @@ const FILE_PREFIX: Record<ExportScope, string> = { all: "equipes", meta: "metas"
  */
 export function useTeamsExportViewModel(vm: CycleViewModel) {
   const { t } = useTranslation(["cycle", "common"]);
+  const names = useCtpNames();
   const lang = useContentLang();
   const { locale } = useRouter();
   const nickname = useSelectionsStore((s) => s.doc.nickname);
@@ -33,7 +35,7 @@ export function useTeamsExportViewModel(vm: CycleViewModel) {
   const ctpName = (ctpId: string | null | undefined) => {
     const ctp = vm.catalog.ctpById(ctpId);
     if (!ctp) return null;
-    return `${t(`common:ctp.${ctp.type}`)} · ${t(`common:quality.${ctp.quality}`)}`;
+    return names.ctpName(ctp);
   };
 
   const member = (uniformId: string, opts: { ctpId?: string | null; damageDealer?: boolean }): ExportMember | undefined => {

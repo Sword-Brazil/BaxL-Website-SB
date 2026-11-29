@@ -234,7 +234,8 @@
     "uniformRequired": "Registra al menos un uniforme",
     "uniformRepeated": "Uniforme repetido",
     "rotationVideo": "Enlace de vídeo inválido: usa un enlace https de YouTube o de un archivo .mp4/.webm",
-    "rotationRequired": "Escribe la rotación"
+    "rotationRequired": "Escribe la rotación",
+    "color": "Usa un color en el formato #RRGGBB"
   },
   "security": {
     "label": "Avisos de seguridad de la cuenta",

@@ -50,6 +50,7 @@ import { ExportImageButton } from "@/views/shared/ExportImageButton";
 import { LoadingState } from "@/views/shared/LoadingState";
 import { MemberChip } from "@/views/shared/MemberChip";
 import { UniformPicker } from "@/views/shared/UniformPicker";
+import { useCtpNames } from "@/viewmodels/useCtpNames";
 
 const STATUS_VARIANT: Record<SlotStatus, "brazil" | "antihero" | "villain"> = {
   MATCH: "brazil",
@@ -79,6 +80,7 @@ function SlotRow({
   dragging: boolean;
 }) {
   const { t } = useTranslation(["days", "common"]);
+  const names = useCtpNames();
   const { setNodeRef, isOver } = useDroppable({ id: `slot:${slot.slot}`, disabled: !slot.pick });
   const canReceive = !!slot.pick && (!!vm.armedCtp || dragging);
   const ref = slot.ref;
@@ -162,7 +164,7 @@ function SlotRow({
                     <CtpBadge ctp={slot.ctp} size="sm" />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate">
-                        {t(`common:ctp.${slot.ctp.type}`)} · {t(`common:quality.${slot.ctp.quality}`)}
+                        {names.ctpName(slot.ctp)}
                       </span>
                       {/* CTP do slot do personagem ou, em equipe antiga, escolhido só para este dia. */}
                       <span className="truncate text-[0.65rem] text-muted-foreground">
@@ -310,6 +312,7 @@ function FreeDaysCopy({ vm }: { vm: TeamBuilderViewModel }) {
 /** Montagem da equipe do usuário para um dia (ou BAI): elenco, CTPs equipados, Meta e sugestão. */
 export function TeamBuilderPanel(props: { teamKey: TeamKey; criteria: Criterion[]; metaTeams: MetaTeam[]; priority: PriorityLists }) {
   const { t } = useTranslation(["days", "common"]);
+  const names = useCtpNames();
   const vm = useTeamBuilderViewModel(props);
   const [draggingCtp, setDraggingCtp] = useState<string | null>(null);
   const { ref: exportRef, exportPng, isExporting } = useExportImageViewModel(`minha-equipe-${props.teamKey}`);
@@ -321,7 +324,7 @@ export function TeamBuilderPanel(props: { teamKey: TeamKey; criteria: Criterion[
 
   const ctpName = (id: unknown) => {
     const ctp = vm.catalog.ctpById(String(id).split(":")[1]);
-    return ctp ? `${t(`common:ctp.${ctp.type}`)} ${t(`common:quality.${ctp.quality}`)}` : "";
+    return ctp ? names.ctpName(ctp) : "";
   };
   const slotName = (id: unknown) => t(`common:team.slots.${String(id).replace("slot:", "")}`);
   const announcements: Announcements = {
