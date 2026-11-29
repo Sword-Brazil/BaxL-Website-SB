@@ -1,4 +1,3 @@
-import { useTranslation } from "next-i18next/pages";
 import { ChevronDownIcon } from "lucide-react";
 import type { Ctp } from "@/models/domain/types";
 import { CtpBadge } from "./CtpBadge";
