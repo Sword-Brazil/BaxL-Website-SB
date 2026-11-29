@@ -1,0 +1,54 @@
+{
+  "title": "Notifications",
+  "subtitle": "Get mega event reminders, Meta update notices and site maintenance notices on your phone or PC.",
+  "device": {
+    "title": "This device",
+    "text": "Each device is enabled separately: enable it on every one where you want to receive them.",
+    "enable": "Enable notifications",
+    "disable": "Disable on this device",
+    "enabled": "Notifications enabled on this device",
+    "disabled": "Notifications disabled on this device",
+    "notConfigured": "Notifications are not set up on the site yet. Let the admins know.",
+    "install": {
+      "title": "Install the app first",
+      "text": "On iPhone/iPad, notifications only work with the site installed: tap Share, then \"Add to Home Screen\". Open it from the icon and come back here."
+    },
+    "blocked": {
+      "title": "Notifications blocked",
+      "text": "You blocked notifications for this site in the browser. Allow them in the site settings (lock icon next to the address) and come back here."
+    },
+    "unsupported": {
+      "title": "This browser can't receive notifications",
+      "text": "Use the installed app or an up-to-date browser (Chrome, Edge, Firefox or Safari)."
+    }
+  },
+  "kinds": {
+    "events": {
+      "label": "Mega events",
+      "text": "The reminders you turn on for each event, below."
+    },
+    "meta": {
+      "label": "Meta updated",
+      "text": "When the admins announce that a day's Meta changed."
+    },
+    "maintenance": {
+      "label": "Site maintenance",
+      "text": "When the site goes into maintenance and when it comes back."
+    }
+  },
+  "events": {
+    "title": "Mega events",
+    "text": "Choose when you want each event's reminder (you can pick more than one).",
+    "remind": "Remind me:",
+    "empty": "No events yet.",
+    "needsDevice": "Enable notifications on this device to get the reminders.",
+    "saved": "Reminder saved",
+    "removed": "Reminder removed",
+    "leads": {
+      "0": "At start",
+      "15": "15 min before",
+      "60": "1 h before",
+      "1440": "1 day before"
+    }
+  }
+}

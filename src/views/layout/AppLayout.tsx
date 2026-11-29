@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useTranslation } from "next-i18next/pages";
 import { useTheme } from "next-themes";
-import { CircleHelpIcon, CloudCheckIcon, LanguagesIcon, LogInIcon, LogOutIcon, MenuIcon, MoonIcon, ShieldIcon, SunIcon, UserRoundIcon } from "lucide-react";
+import { BellIcon, CircleHelpIcon, CloudCheckIcon, LanguagesIcon, LogInIcon, LogOutIcon, MenuIcon, MoonIcon, ShieldIcon, SunIcon, UserRoundIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -45,7 +45,12 @@ const NAV = [
 function MobileNav({ pathname }: { pathname: string }) {
   const { t } = useTranslation("common");
   const { isAdmin } = useAuthViewModel();
-  const items = [...NAV, { href: "/sobre", key: "about" } as const, ...(isAdmin ? [{ href: "/admin", key: "admin" } as const] : [])];
+  const items = [
+    ...NAV,
+    { href: "/notificacoes", key: "notifications" } as const,
+    { href: "/sobre", key: "about" } as const,
+    ...(isAdmin ? [{ href: "/admin", key: "admin" } as const] : []),
+  ];
   return (
     <nav className="flex flex-col gap-1 px-4">
       {items.map((item) => (
@@ -59,6 +64,7 @@ function MobileNav({ pathname }: { pathname: string }) {
             <Link href={item.href}>
               {item.key === "admin" && <ShieldIcon data-icon="inline-start" />}
               {item.key === "about" && <CircleHelpIcon data-icon="inline-start" />}
+              {item.key === "notifications" && <BellIcon data-icon="inline-start" />}
               {t(`nav.${item.key}`)}
             </Link>
           </Button>
@@ -256,6 +262,13 @@ export function AppLayout({ title, children, wide = false }: { title?: string; c
 
             <div className="ml-auto flex items-center gap-1">
               {isLoggedIn && <SupportButton />}
+              {isLoggedIn && (
+                <Button asChild variant="ghost" size="icon-sm" className="hidden sm:inline-flex" aria-label={t("nav.notifications")} title={t("nav.notifications")}>
+                  <Link href="/notificacoes">
+                    <BellIcon />
+                  </Link>
+                </Button>
+              )}
               <LanguageMenu className="hidden sm:inline-flex" />
               <FontSizeMenu className="hidden sm:inline-flex" />
               <ThemeToggle className="hidden sm:inline-flex" />

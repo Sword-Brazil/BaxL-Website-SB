@@ -7,6 +7,7 @@
     "catalog": "Catálogo",
     "ctps": "CTPs",
     "bai": "BAI",
+    "notices": "Avisos",
     "users": "Usuários",
     "settings": "Configurações",
     "rotations": "Rotações"
@@ -276,6 +277,53 @@
       "detected": "Detectado nas equipes Meta: {{modes}}. Aparece um campo de vídeo para cada modo.",
       "none": "Ainda não é Causador de Dano em nenhuma equipe Meta. Desligue o automático para escolher os modos.",
       "manual": "Escolha os modos: aparece um campo de vídeo de demonstração para cada um."
+    }
+  },
+  "notices": {
+    "title": "Avisos",
+    "help": "Notificações para os jogadores: aviso de Meta atualizada, modo manutenção e mega eventos. Só recebe quem ativou as notificações no aparelho (página Notificações).",
+    "brt": "Horário de Brasília.",
+    "meta": {
+      "title": "Avisar jogadores",
+      "pending_one": "{{count}} lugar com Meta alterada desde o último aviso.",
+      "pending_other": "{{count}} lugares com Meta alterada desde o último aviso.",
+      "none": "Nenhuma Meta mudou desde o último aviso.",
+      "button": "Avisar jogadores",
+      "sent_one": "Aviso enviado para {{count}} aparelho",
+      "sent_other": "Aviso enviado para {{count}} aparelhos",
+      "balFree": "BAL livre"
+    },
+    "maintenance": {
+      "title": "Modo manutenção",
+      "text": "Bloqueia o site para todos, menos os admins, enquanto você faz mudanças grandes (o banco de produção é o mesmo do desenvolvimento). Quem ativou recebe um aviso ao ligar e ao desligar.",
+      "active": "Ligado",
+      "message": "Mensagem para os jogadores (opcional)",
+      "messagePlaceholder": "Ex.: atualização grande do site, voltamos logo.",
+      "until": "Previsão de volta (opcional)",
+      "turnOn": "Ligar manutenção",
+      "turnOff": "Desligar manutenção",
+      "update": "Atualizar mensagem",
+      "turnedOn": "Manutenção ligada: só admins usam o site",
+      "turnedOff": "Manutenção desligada: site liberado",
+      "confirmTitle": "Ligar o modo manutenção?",
+      "confirmText": "O site fica bloqueado para todos que não são admin até você desligar, e quem ativou as notificações recebe o aviso agora."
+    },
+    "events": {
+      "title": "Mega eventos",
+      "text": "Cadastre os eventos do jogo: cada jogador escolhe se quer lembrete e com quanta antecedência.",
+      "new": "Novo evento",
+      "edit": "Editar evento",
+      "empty": "Nenhum evento cadastrado.",
+      "past": "encerrado",
+      "delete": "Excluir evento",
+      "deleteConfirm": "Excluir \"{{name}}\" e os lembretes dos jogadores?",
+      "deleted": "Evento excluído",
+      "dialogHelp": "Mudar o horário de início reagenda os lembretes de quem já ativou.",
+      "name": "Nome",
+      "nameEn": "Nome em inglês (opcional)",
+      "description": "Descrição (opcional)",
+      "startsAt": "Início",
+      "endsAt": "Fim (opcional)"
     }
   }
 }

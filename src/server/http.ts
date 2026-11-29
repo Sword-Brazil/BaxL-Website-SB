@@ -121,6 +121,9 @@ export function handler(handlers: Partial<Record<Method, Handler>>) {
     }
     try {
       assertSameOrigin(req);
+      // Import tardio: o serviço de manutenção usa a sessão, que usa este módulo.
+      const { assertNotInMaintenance } = await import("./services/maintenanceService");
+      await assertNotInMaintenance(req, res);
       await fn(req, res);
     } catch (e) {
       if (e instanceof HttpError) return sendError(res, e.status, e.code, e.message, e.fields);

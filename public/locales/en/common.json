@@ -16,7 +16,8 @@
     "login": "Sign in",
     "synced": "Synced with your account",
     "scores": "Scores",
-    "about": "About the site"
+    "about": "About the site",
+    "notifications": "Notifications"
   },
   "modes": {
     "BAX": "Alliance Battle Extreme",
@@ -385,7 +386,8 @@
   "maintenance": {
     "autoCheck": "This screen checks again every 30 seconds and takes you back to the site as soon as everything is ready.",
     "retry": "Try now",
-    "checking": "Checking…"
+    "checking": "Checking…",
+    "until": "Expected back: {{time}} (Brasília time)"
   },
   "strikerPalette": {
     "search": "Search Striker",

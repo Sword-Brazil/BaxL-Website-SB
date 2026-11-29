@@ -16,7 +16,8 @@
     "login": "Entrar",
     "synced": "Sincronizado com a sua conta",
     "scores": "Pontuações",
-    "about": "Sobre o site"
+    "about": "Sobre o site",
+    "notifications": "Notificações"
   },
   "modes": {
     "BAX": "Batalha de Aliança Extrema",
@@ -385,7 +386,8 @@
   "maintenance": {
     "autoCheck": "Esta tela confere sozinha a cada 30 segundos e volta para o site assim que tudo estiver pronto.",
     "retry": "Tentar agora",
-    "checking": "Conferindo…"
+    "checking": "Conferindo…",
+    "until": "Previsão de volta: {{time}} (Brasília)"
   },
   "strikerPalette": {
     "search": "Buscar Striker",

@@ -7,6 +7,7 @@
     "catalog": "Catalog",
     "ctps": "CTPs",
     "bai": "BAI",
+    "notices": "Notices",
     "users": "Users",
     "settings": "Settings",
     "rotations": "Rotations"
@@ -276,6 +277,53 @@
       "detected": "Found in the Meta teams: {{modes}}. A video field shows up for each mode.",
       "none": "Not a Damage Dealer in any Meta team yet. Turn automatic off to pick the modes.",
       "manual": "Pick the modes: a demo video field shows up for each one."
+    }
+  },
+  "notices": {
+    "title": "Notices",
+    "help": "Notifications for players: Meta update notice, maintenance mode and mega events. Only players who enabled notifications on their device (Notifications page) receive them.",
+    "brt": "Brasília time.",
+    "meta": {
+      "title": "Notify players",
+      "pending_one": "{{count}} place with a changed Meta since the last notice.",
+      "pending_other": "{{count}} places with a changed Meta since the last notice.",
+      "none": "No Meta changed since the last notice.",
+      "button": "Notify players",
+      "sent_one": "Notice sent to {{count}} device",
+      "sent_other": "Notice sent to {{count}} devices",
+      "balFree": "Free BAL"
+    },
+    "maintenance": {
+      "title": "Maintenance mode",
+      "text": "Blocks the site for everyone except admins while you make big changes (production and development share the database). Subscribers get a notice when it turns on and off.",
+      "active": "On",
+      "message": "Message for players (optional)",
+      "messagePlaceholder": "E.g.: big site update, back soon.",
+      "until": "Expected back (optional)",
+      "turnOn": "Turn maintenance on",
+      "turnOff": "Turn maintenance off",
+      "update": "Update message",
+      "turnedOn": "Maintenance on: only admins can use the site",
+      "turnedOff": "Maintenance off: site open",
+      "confirmTitle": "Turn maintenance mode on?",
+      "confirmText": "The site is blocked for everyone who is not an admin until you turn it off, and subscribers get the notice now."
+    },
+    "events": {
+      "title": "Mega events",
+      "text": "Register the game's events: each player chooses whether to get a reminder and how early.",
+      "new": "New event",
+      "edit": "Edit event",
+      "empty": "No events yet.",
+      "past": "ended",
+      "delete": "Delete event",
+      "deleteConfirm": "Delete \"{{name}}\" and the players' reminders?",
+      "deleted": "Event deleted",
+      "dialogHelp": "Changing the start time reschedules the reminders already set.",
+      "name": "Name",
+      "nameEn": "English name (optional)",
+      "description": "Description (optional)",
+      "startsAt": "Start",
+      "endsAt": "End (optional)"
     }
   }
 }

@@ -1,3 +1,5 @@
+import type { MaintenanceInput, MegaEventInput } from "@/models/schemas/push";
+import type { MaintenanceState, MegaEvent } from "./push";
 import type { Role, TeamScope } from "@/models/domain/enums";
 import type { BaiBoss, Ctp, Criterion, MetaTeam, PriorityLists, Rotation, Season, SessionUser, Settings } from "@/models/domain/types";
 import type {
@@ -62,6 +64,14 @@ export const adminApi = {
   createCtp: (body: CtpInput) => apiFetch<Ctp>("/api/admin/ctps", { method: "POST", body }),
   updateCtp: (id: string, body: CtpInput) => apiFetch<Ctp>(`/api/admin/ctps/${id}`, { method: "PUT", body }),
   deleteCtp: (id: string) => apiFetch<void>(`/api/admin/ctps/${id}`, { method: "DELETE" }),
+  listEvents: () => apiFetch<MegaEvent[]>("/api/admin/events"),
+  createEvent: (body: MegaEventInput) => apiFetch<MegaEvent>("/api/admin/events", { method: "POST", body }),
+  updateEvent: (id: string, body: MegaEventInput) => apiFetch<MegaEvent>(`/api/admin/events/${id}`, { method: "PUT", body }),
+  deleteEvent: (id: string) => apiFetch<void>(`/api/admin/events/${id}`, { method: "DELETE" }),
+  getMaintenance: () => apiFetch<MaintenanceState>("/api/admin/maintenance"),
+  setMaintenance: (body: MaintenanceInput) => apiFetch<MaintenanceState>("/api/admin/maintenance", { method: "PUT", body }),
+  pendingMeta: () => apiFetch<{ places: string[] }>("/api/admin/meta-notify"),
+  notifyMeta: () => apiFetch<{ places: string[]; sent: number }>("/api/admin/meta-notify", { method: "POST" }),
   createCtpType: (body: CtpTypeInput) => apiFetch<unknown>("/api/admin/ctp-types", { method: "POST", body }),
   updateCtpType: (code: string, body: CtpTypeInput) => apiFetch<unknown>(`/api/admin/ctp-types/${code}`, { method: "PUT", body }),
   uploadAsset: (body: AssetUploadInput) => apiFetch<{ imagePath: string }>("/api/admin/assets", { method: "POST", body }),
