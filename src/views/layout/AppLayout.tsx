@@ -236,7 +236,7 @@ export function AppLayout({ title, children, wide = false }: { title?: string; c
         <title>{pageTitle}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta property="og:title" content={pageTitle} />
-        <meta property="og:image" content="/brand/og.jpg" />
+        <meta property="og:image" content="/brand/og-logo.jpg" />
       </Head>
       <div className="flex min-h-dvh flex-col">
         <header className="sticky top-0 z-40 border-b border-energy/15 bg-background/95">

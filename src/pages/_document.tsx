@@ -6,8 +6,8 @@ export default function Document() {
   return (
     <Html>
       <Head>
-        <link rel="icon" href="/brand/favicon.png" />
-        <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+        <link rel="icon" href="/brand/logo-favicon.png" />
+        <link rel="apple-touch-icon" href="/brand/logo-apple-touch.png" />
         <meta name="theme-color" content="#0f1720" />
         {/* App instalável (PWA): ícone na tela inicial, abre em tela cheia, sem a barra do navegador. */}
         <link rel="manifest" href="/manifest.webmanifest" />
