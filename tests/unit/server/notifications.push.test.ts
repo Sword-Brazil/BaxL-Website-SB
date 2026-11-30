@@ -11,7 +11,8 @@ import {
   setMaintenance,
 } from "@/server/services/maintenanceService";
 import { sendPush, setPushSender, subscribe, updatePrefs, vapidSubject } from "@/server/services/pushService";
-import { createAgent, createMetaTeam, createUser, dayId, seedBase } from "./fixtures";
+import { createAgent, createMetaTeam, createUser, ctpId, dayId, seedBase } from "./fixtures";
+import { deleteMetaTeam, saveMetaTeam } from "@/server/services/metaTeamService";
 
 type Sent = { endpoint: string; payload: PushPayload };
 let sent: Sent[];
@@ -97,6 +98,34 @@ describe("notificações externas", () => {
     expect(sent[0].payload.body).toBe("Mudou a Meta de: BAX 5, BAL 12 e BAI.");
     expect(await pendingMetaChanges()).toEqual([]);
     await expect(notifyMetaChanges()).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("Avisar jogadores também pega equipe apagada e CTP trocado em equipes de outros dias", async () => {
+    await seedBase();
+    // Sem a cópia entre dias livres: cada dia só muda quando é salvo.
+    await prisma.settings.update({ where: { id: 1 }, data: { syncFreeDays: false } });
+    const admin = await createUser("ADMIN", "adm");
+    const u = await Promise.all(["x", "y", "z"].map(async (s) => (await createAgent(s)).uniform.id));
+    const base = (mode: "BAX" | "BAL", number: number) => ({
+      scope: "DAY" as const,
+      mode,
+      number,
+      isPrimary: true,
+      members: (["SOLO", "SUPPORT_1", "SUPPORT_2"] as const).map((slot, i) => ({ slot, uniformId: u[i], ctpSlot: 1 as const })),
+    });
+    const bax = await saveMetaTeam(base("BAX", 5), admin.id);
+    await saveMetaTeam(base("BAL", 12), admin.id);
+    await notifyMetaChanges();
+    expect(await pendingMetaChanges()).toEqual([]);
+
+    await deleteMetaTeam(bax.id);
+    expect(await pendingMetaChanges()).toEqual(["BAX 5"]);
+
+    // CTP 1 do personagem trocado numa equipe de outro dia: o BAL 12 muda sem ser editado.
+    const rage = await ctpId("RAGE", "BRILLIANT");
+    const b2 = base("BAX", 6);
+    await saveMetaTeam({ ...b2, members: b2.members.map((m, i) => (i === 0 ? { ...m, agentCtp1Id: rage } : m)) }, admin.id);
+    expect(await pendingMetaChanges()).toEqual(["BAX 5", "BAX 6", "BAL 12"]);
   });
 
   it("manutenção: avisa ao ligar e ao desligar; bloqueia a API para quem não é admin", async () => {

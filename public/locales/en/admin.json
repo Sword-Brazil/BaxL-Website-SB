@@ -193,7 +193,8 @@
       "nameEn": "English name (optional)",
       "colors": "Color of each quality",
       "colorsHelp": "They paint the character using the CTP: use shades of one hue, from lightest (Normal) to strongest (Brilliant).",
-      "active": "Active type"
+      "active": "Active type",
+      "builtinName": "Launch type: its name comes from the site's translation. You can change the colors and deactivate it."
     }
   },
   "bai": {

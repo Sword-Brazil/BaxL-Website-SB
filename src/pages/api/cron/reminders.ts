@@ -3,7 +3,12 @@ import { prisma } from "@/server/db";
 import { HttpError, handler } from "@/server/http";
 import { sendDueReminders } from "@/server/services/eventService";
 
-const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+/** Compara em bytes: com acento, o tamanho em caracteres bate mas o em bytes não (e timingSafeEqual lança). */
+const same = (a: string, b: string) => {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+};
 
 /**
  * Chamada pelo agendador do Supabase (pg_cron + pg_net) a cada 5 min: envia os lembretes de

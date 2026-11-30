@@ -15,7 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ctpColor } from "@/models/domain/ctpColors";
-import { CTP_QUALITIES, type CtpQuality, type CtpType } from "@/models/domain/enums";
+import { CTP_QUALITIES, CTP_TYPES, type CtpQuality, type CtpType } from "@/models/domain/enums";
 import type { Catalog, Ctp, CtpTypeInfo } from "@/models/domain/types";
 import { adminApi } from "@/models/api/admin";
 import { ASSET_MAX_BYTES } from "@/models/schemas/admin";
@@ -58,7 +58,8 @@ export function CtpAdminView() {
   const { t } = useTranslation(["admin", "common"]);
   const names = useCtpNames();
   const notifyError = useNotifyError();
-  const catalog = useCatalogViewModel();
+  // `raw`: o editor vê o `active` de cada CTP como está no cadastro (mesmo com o tipo desativado).
+  const catalog = useCatalogViewModel({ raw: true });
   const ctpTypes = catalog.ctpTypes;
   const [typeDraft, setTypeDraft] = useState<TypeDraft | null>(null);
   const qc = useQueryClient();
@@ -97,6 +98,7 @@ export function CtpAdminView() {
     },
     onError: (e: Error) => notifyError(e),
   });
+  const builtin = !!typeDraft?.code && (CTP_TYPES as readonly string[]).includes(typeDraft.code);
   const editType = (type: CtpTypeInfo) =>
     setTypeDraft({ code: type.code, name: type.name, nameEn: type.nameEn ?? "", colors: type.colors, active: type.active });
   const edit = (ctp: Ctp) => setDraft({ id: ctp.id, type: ctp.type, quality: ctp.quality, imagePath: ctp.imagePath, active: ctp.active });
@@ -178,8 +180,9 @@ export function CtpAdminView() {
           <DialogDescription>{typeDraft.code ? t("admin:ctps.types.editHelp") : t("admin:ctps.types.newHelp")}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-4">
-          <Field><FieldLabel htmlFor="ctp-type-name">{t("admin:ctps.types.name")}</FieldLabel><Input id="ctp-type-name" maxLength={40} value={typeDraft.name} onChange={(e) => setTypeDraft({ ...typeDraft, name: e.target.value })} /></Field>
-          <Field><FieldLabel htmlFor="ctp-type-name-en">{t("admin:ctps.types.nameEn")}</FieldLabel><Input id="ctp-type-name-en" maxLength={40} value={typeDraft.nameEn} onChange={(e) => setTypeDraft({ ...typeDraft, nameEn: e.target.value })} /></Field>
+          {/* Os 6 do lançamento têm o nome traduzido pelo site (o espanhol tem nomes próprios): só cor e ativo mudam. */}
+          <Field><FieldLabel htmlFor="ctp-type-name">{t("admin:ctps.types.name")}</FieldLabel><Input id="ctp-type-name" maxLength={40} value={builtin ? names.typeName({ code: typeDraft.code! }) : typeDraft.name} disabled={builtin} onChange={(e) => setTypeDraft({ ...typeDraft, name: e.target.value })} />{builtin && <FieldDescription>{t("admin:ctps.types.builtinName")}</FieldDescription>}</Field>
+          {!builtin && <Field><FieldLabel htmlFor="ctp-type-name-en">{t("admin:ctps.types.nameEn")}</FieldLabel><Input id="ctp-type-name-en" maxLength={40} value={typeDraft.nameEn} onChange={(e) => setTypeDraft({ ...typeDraft, nameEn: e.target.value })} /></Field>}
           <Field>
             <FieldLabel>{t("admin:ctps.types.colors")}</FieldLabel>
             <div className="grid grid-cols-3 gap-2">

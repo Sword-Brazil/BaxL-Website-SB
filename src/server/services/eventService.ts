@@ -95,15 +95,30 @@ export async function sendDueReminders(now = new Date()): Promise<number> {
     where: { sentAt: null, event: { startsAt: { lte: new Date(now.getTime() + 1440 * 60 * 1000) } } },
     include: { event: true },
   });
-  let sent = 0;
+  // Um envio por evento e antecedência (todos os jogadores de uma vez), em vez de um por lembrete:
+  // com muitos lembretes no mesmo horário, a rota termina dentro do tempo do agendador.
+  const groups = new Map<string, typeof due>();
   for (const r of due) {
-    const at = r.event.startsAt.getTime() - r.leadMinutes * 60 * 1000;
-    if (at > now.getTime()) continue;
-    // Marca antes de enviar: duas execuções seguidas não mandam o mesmo lembrete duas vezes.
-    const { count } = await prisma.eventReminder.updateMany({ where: { id: r.id, sentAt: null }, data: { sentAt: now } });
-    if (!count || now.getTime() - at > STALE_MS) continue;
-    await sendPush("events", (l) => eventReminderPush(r.event, r.leadMinutes as ReminderLead, l), [r.userId]).catch((e) => console.error("push", e));
-    sent++;
+    if (r.event.startsAt.getTime() - r.leadMinutes * 60 * 1000 > now.getTime()) continue;
+    const key = `${r.eventId}|${r.leadMinutes}`;
+    groups.set(key, [...(groups.get(key) ?? []), r]);
   }
-  return sent;
+  const counts = await Promise.all(
+    [...groups.values()].map(async (group) => {
+      const { event, leadMinutes } = group[0];
+      // Marca antes de enviar: duas execuções seguidas não mandam o mesmo lembrete duas vezes
+      // (só sai para quem esta execução marcou).
+      const claimed = await prisma.eventReminder.updateManyAndReturn({
+        where: { id: { in: group.map((r) => r.id) }, sentAt: null },
+        data: { sentAt: now },
+        select: { userId: true },
+      });
+      const at = event.startsAt.getTime() - leadMinutes * 60 * 1000;
+      if (!claimed.length || now.getTime() - at > STALE_MS) return 0;
+      const userIds = claimed.map((c) => c.userId);
+      await sendPush("events", (l) => eventReminderPush(event, leadMinutes as ReminderLead, l), userIds).catch((e) => console.error("push", e));
+      return claimed.length;
+    }),
+  );
+  return counts.reduce((a, b) => a + b, 0);
 }

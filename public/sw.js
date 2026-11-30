@@ -46,10 +46,15 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = new URL((event.notification.data && event.notification.data.url) || "/", self.location.origin).href;
   event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
-      const open = list.find((c) => c.url.startsWith(self.location.origin));
-      if (open) return open.navigate(url).then((c) => (c || open).focus());
-      return self.clients.openWindow(url);
-    }),
+    // Só abas controladas por este service worker: navigate() falha nas outras (ex.: depois de um
+    // Ctrl+Shift+R). Se falhar mesmo assim, abre uma aba nova em vez de não fazer nada.
+    self.clients
+      .matchAll({ type: "window" })
+      .then((list) => {
+        const open = list.find((c) => c.url.startsWith(self.location.origin));
+        if (open) return open.navigate(url).then((c) => (c || open).focus());
+        return self.clients.openWindow(url);
+      })
+      .catch(() => self.clients.openWindow(url)),
   );
 });

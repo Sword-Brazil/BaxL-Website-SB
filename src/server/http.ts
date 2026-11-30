@@ -121,8 +121,9 @@ export function handler(handlers: Partial<Record<Method, Handler>>) {
     }
     try {
       assertSameOrigin(req);
-      // Import tardio: o serviço de manutenção usa a sessão, que usa este módulo.
-      const { assertNotInMaintenance } = await import("./services/maintenanceService");
+      // Import tardio: a trava de manutenção usa a sessão, que usa este módulo. É o módulo leve
+      // (sem o envio de push), para não carregar o web-push em toda rota.
+      const { assertNotInMaintenance } = await import("./services/maintenanceState");
       await assertNotInMaintenance(req, res);
       await fn(req, res);
     } catch (e) {

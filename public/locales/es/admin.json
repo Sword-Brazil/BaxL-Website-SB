@@ -193,7 +193,8 @@
       "nameEn": "Nombre en inglés (opcional)",
       "colors": "Color de cada calidad",
       "colorsHelp": "Pintan al personaje que usa el CTP: usa tonos de un mismo color, del más claro (Normal) al más fuerte (Brillante).",
-      "active": "Tipo activo"
+      "active": "Tipo activo",
+      "builtinName": "Tipo del lanzamiento: el nombre viene de la traducción del sitio. Puedes cambiar los colores y desactivarlo."
     }
   },
   "bai": {

@@ -142,6 +142,20 @@ export function useTeamBuilderViewModel({
     if (!pick.ctpSlot) setCtpSlot(teamKey, slot, ctpSlot);
   };
 
+  /**
+   * Strikers liberados para a equipe (os mesmos personagens do elenco), só entre os marcados como
+   * Striker meta no catálogo; com `slot`, sem o próprio personagem da posição.
+   */
+  const strikerOptions = (slot?: Slot): UniformRef[] => {
+    const own = slot && team[slot] ? agentIdOf(team[slot]!.uniformId) : undefined;
+    return metaStrikerOptions(
+      catalog.agents
+        .filter((a) => a.active && a.id !== own)
+        .flatMap((agent) => agent.uniforms.filter((u) => u.active && pool.has(u.id)).map((uniform) => ({ agent, uniform }))),
+      hasMetaStrikerTags(catalog.agents),
+    );
+  };
+
   const hasTeam = Object.values(team).some(Boolean);
   const filledFreeDays = freeDays.filter((k) => Object.values(doc.teams[k] ?? {}).some(Boolean));
   const sameTeam = (k: string) => JSON.stringify(doc.teams[k] ?? {}) === JSON.stringify(team);
@@ -217,19 +231,8 @@ export function useTeamBuilderViewModel({
       store.setStriker(teamKey, slot, strikerUniformId);
       mirror();
     },
-    /**
-     * Strikers possíveis para a posição: os mesmos personagens liberados para a equipe, menos o
-     * próprio, só entre os marcados como Striker meta no catálogo.
-     */
-    strikerOptions: (slot: Slot): UniformRef[] => {
-      const own = team[slot] ? agentIdOf(team[slot]!.uniformId) : undefined;
-      return metaStrikerOptions(
-        catalog.agents
-          .filter((a) => a.active && a.id !== own)
-          .flatMap((agent) => agent.uniforms.filter((u) => u.active && pool.has(u.id)).map((uniform) => ({ agent, uniform }))),
-        hasMetaStrikerTags(catalog.agents),
-      );
-    },
+    /** Strikers possíveis para a posição (menos o próprio personagem). */
+    strikerOptions: (slot: Slot) => strikerOptions(slot),
     applySuggestion: () => suggestion && applyTeam(teamKey, suggestion),
     copyTeam,
 
@@ -238,12 +241,7 @@ export function useTeamBuilderViewModel({
     armCtp: (ctpId: string | null) => setArmedCtp((cur) => (cur === ctpId ? null : ctpId)),
     dropCtp: (slot: Slot, ctpId: string) => equipOnSlot(slot, ctpId),
     /** Paleta de Strikers (arrastar no PC): os Striker meta liberados para a equipe. */
-    strikerPalette: metaStrikerOptions(
-      catalog.agents
-        .filter((a) => a.active)
-        .flatMap((agent) => agent.uniforms.filter((u) => u.active && pool.has(u.id)).map((uniform) => ({ agent, uniform }))),
-      hasMetaStrikerTags(catalog.agents),
-    ),
+    strikerPalette: strikerOptions(),
     /** Solta um Striker no personagem; false se a posição está vazia ou é o próprio personagem. */
     dropStriker: (slot: Slot, strikerUniformId: string) => {
       const pick = team[slot];

@@ -114,6 +114,8 @@ model Settings {
   maintenanceUntil   DateTime?
   // Último "Avisar jogadores" das Metas: o próximo aviso lista o que mudou depois disso.
   metaNotifiedAt     DateTime?
+  // Lugares alterados que a data de edição das equipes não mostra (equipe apagada, CTP trocado).
+  metaPendingPlaces  String[]  @default([])
   // Senha do agendador (pg_cron do Supabase) para a rota que envia os lembretes.
   cronToken          String    @default(dbgenerated("gen_random_uuid()::text"))
   createdAt          DateTime  @default(now())

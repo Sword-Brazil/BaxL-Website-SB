@@ -22,14 +22,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import type { MegaEvent } from "@/models/api/push";
-import { BRT_TIME_ZONE } from "@/models/rules/battleClock";
+import { BRT_TIME_ZONE, fromBrtLocal, toBrtLocal } from "@/models/rules/battleClock";
 import { useAdminNoticesViewModel, useMetaNotifyViewModel } from "@/viewmodels/admin/useAdminNoticesViewModel";
 import { QueryState } from "@/views/shared/QueryState";
 
-// Os horários são digitados no horário de Brasília (UTC−3, sem horário de verão).
-const BRT_OFFSET_MS = 3 * 3600 * 1000;
-const toInput = (iso: string | null | undefined) => (iso ? new Date(Date.parse(iso) - BRT_OFFSET_MS).toISOString().slice(0, 16) : "");
-const fromInput = (value: string) => (value ? new Date(`${value}:00-03:00`).toISOString() : null);
+// Os horários são digitados no horário de Brasília.
+const toInput = (iso: string | null | undefined) => (iso ? toBrtLocal(iso) : "");
+const fromInput = (value: string) => (value ? fromBrtLocal(value) : null);
 
 /** "BAX 5, BAL 12, BAI": o que mudou nas Metas desde o último aviso, e o botão de avisar. */
 export function MetaNotifyCard({ compact = false }: { compact?: boolean }) {

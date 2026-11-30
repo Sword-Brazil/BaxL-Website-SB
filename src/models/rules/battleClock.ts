@@ -7,6 +7,10 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const WEEKS_PER_CYCLE = CYCLE_LENGTH / WEEK_LENGTH;
 
+/** "YYYY-MM-DDTHH:mm" (campo datetime-local) no horário de Brasília (UTC−3, sem horário de verão) ↔ ISO UTC. */
+export const toBrtLocal = (iso: string) => new Date(Date.parse(iso) - 3 * HOUR).toISOString().slice(0, 16);
+export const fromBrtLocal = (local: string) => new Date(`${local}:00-03:00`).toISOString();
+
 const brtParts = new Intl.DateTimeFormat("en-US", {
   timeZone: BRT_TIME_ZONE,
   hourCycle: "h23",

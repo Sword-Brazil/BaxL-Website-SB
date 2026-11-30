@@ -34,19 +34,28 @@ export function useCatalogViewModel({ raw = false }: { raw?: boolean } = {}) {
     [query.data, lang],
   );
 
+  // Tipo de CTP desativado pelo admin: os CTPs dele saem das escolhas (como um CTP inativo). O
+  // editor (`raw`) vê o `active` de cada CTP como está no cadastro.
+  const ctpList = useMemo(() => {
+    const all = query.data?.ctps ?? [];
+    if (raw) return all;
+    const off = new Set((query.data?.ctpTypes ?? []).filter((type) => !type.active).map((type) => type.code));
+    return off.size ? all.map((ctp) => (ctp.active && off.has(ctp.type) ? { ...ctp, active: false } : ctp)) : all;
+  }, [query.data, raw]);
+
   const index = useMemo(() => {
     const uniforms = new Map<string, UniformRef>();
     const ctps = new Map<string, Ctp>();
     for (const agent of agents) {
       for (const uniform of agent.uniforms) uniforms.set(uniform.id, { agent, uniform });
     }
-    for (const ctp of query.data?.ctps ?? []) ctps.set(ctp.id, ctp);
+    for (const ctp of ctpList) ctps.set(ctp.id, ctp);
     return { uniforms, ctps };
-  }, [agents, query.data]);
+  }, [agents, ctpList]);
 
   return {
     agents,
-    ctps: query.data?.ctps ?? [],
+    ctps: ctpList,
     /** Tipos de CTP na ordem do admin (os 6 do lançamento e os cadastrados depois). */
     ctpTypes: query.data?.ctpTypes ?? [],
     uniformById: (id: string) => index.uniforms.get(id) ?? null,

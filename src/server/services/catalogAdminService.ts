@@ -2,6 +2,7 @@ import type { AgentInput, CtpInput, CtpTypeInput } from "@/models/schemas/admin"
 import { slugify } from "@/models/rules/slug";
 import { prisma } from "@/server/db";
 import { HttpError } from "@/server/http";
+import { markMetaChanged, placesOfMembers } from "./metaChanges";
 
 const agentData = (input: AgentInput) => ({
   slug: input.slug,
@@ -131,6 +132,8 @@ export async function saveCtp(input: CtpInput, id?: string) {
  */
 export async function deleteCtp(id: string) {
   if (!(await prisma.ctp.findUnique({ where: { id } }))) throw new HttpError(404, "NOT_FOUND", "CTP não encontrado");
+  // As equipes Meta que recomendavam o CTP mudam: entram no próximo "Avisar jogadores".
+  await markMetaChanged(prisma, await placesOfMembers(prisma, { ctpId: id }));
   await prisma.$transaction([
     prisma.metaTeamMember.updateMany({ where: { ctpId: id }, data: { ctpId: null } }),
     // Os personagens que tinham o CTP no slot 1 ou 2 da Meta ficam sem ele.
