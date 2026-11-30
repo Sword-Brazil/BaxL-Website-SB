@@ -16,16 +16,35 @@ const PREF: Record<PushKind, "wantsEvents" | "wantsMeta" | "wantsMaintenance"> =
  * Chaves VAPID (variáveis de ambiente da Vercel): sem elas o site funciona, só não envia
  * notificações. Gerar com `npx web-push generate-vapid-keys`.
  */
+/** Valor da variável sem espaços nem aspas coladas junto (erro comum ao cadastrar na Vercel). */
+const envValue = (name: string) => process.env[name]?.trim().replace(/^["']|["']$/g, "") || null;
+
+/** Contato exigido pelo push: "mailto:..." ou "https://..."; um e-mail sozinho vira "mailto:". */
+export function vapidSubject(raw: string | null): string {
+  if (!raw) return "mailto:admin@swordbrasil.app";
+  return /^(mailto:|https:\/\/)/i.test(raw) ? raw : `mailto:${raw}`;
+}
+
+/** Chave pública para o navegador; null quando o envio não está configurado (ou a chave é inválida). */
 export function pushPublicKey(): string | null {
-  return process.env.VAPID_PUBLIC_KEY || null;
+  return ensureConfigured() ? envValue("VAPID_PUBLIC_KEY") : null;
 }
 
 let configured: boolean | null = null;
 function ensureConfigured(): boolean {
   if (configured !== null) return configured;
-  const { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT } = process.env;
-  configured = !!(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY);
-  if (configured) webpush.setVapidDetails(VAPID_SUBJECT || "mailto:admin@swordbrasil.app", VAPID_PUBLIC_KEY!, VAPID_PRIVATE_KEY!);
+  const publicKey = envValue("VAPID_PUBLIC_KEY");
+  const privateKey = envValue("VAPID_PRIVATE_KEY");
+  configured = !!(publicKey && privateKey);
+  if (configured) {
+    try {
+      webpush.setVapidDetails(vapidSubject(envValue("VAPID_SUBJECT")), publicKey!, privateKey!);
+    } catch (e) {
+      // Chave ou contato inválidos: o site segue funcionando, só não envia (e avisa no log).
+      console.error("push: VAPID inválido", e instanceof Error ? e.message : e);
+      configured = false;
+    }
+  }
   return configured;
 }
 

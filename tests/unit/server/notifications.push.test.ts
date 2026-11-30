@@ -10,7 +10,7 @@ import {
   pendingMetaChanges,
   setMaintenance,
 } from "@/server/services/maintenanceService";
-import { sendPush, setPushSender, subscribe, updatePrefs } from "@/server/services/pushService";
+import { sendPush, setPushSender, subscribe, updatePrefs, vapidSubject } from "@/server/services/pushService";
 import { createAgent, createMetaTeam, createUser, dayId, seedBase } from "./fixtures";
 
 type Sent = { endpoint: string; payload: PushPayload };
@@ -122,5 +122,12 @@ describe("notificações externas", () => {
     await setMaintenance({ on: false });
     expect(sent[1].payload.title).toBe("Site de volta");
     await assertNotInMaintenance(req("/api/cycle"), res);
+  });
+
+  it("contato VAPID: e-mail sozinho vira mailto:, https e mailto ficam como estão", () => {
+    expect(vapidSubject("adm@exemplo.com")).toBe("mailto:adm@exemplo.com");
+    expect(vapidSubject("mailto:adm@exemplo.com")).toBe("mailto:adm@exemplo.com");
+    expect(vapidSubject("https://swordbrasil.vercel.app")).toBe("https://swordbrasil.vercel.app");
+    expect(vapidSubject(null)).toMatch(/^mailto:/);
   });
 });

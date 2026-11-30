@@ -38,7 +38,8 @@ export async function setMaintenance(input: MaintenanceInput): Promise<Maintenan
   const message = input.on ? input.message || null : null;
   await prisma.settings.update({ where: { id: 1 }, data: { maintenance: input.on, maintenanceMessage: message, maintenanceUntil: until } });
   cache = null;
-  if (before.on !== input.on) await sendPush("maintenance", (l) => maintenancePush(input.on, message, until, l));
+  // A manutenção vale mesmo se o envio falhar: o aviso é um extra.
+  if (before.on !== input.on) await sendPush("maintenance", (l) => maintenancePush(input.on, message, until, l)).catch((e) => console.error("push", e));
   return getMaintenance();
 }
 
@@ -75,7 +76,10 @@ export async function pendingMetaChanges(): Promise<string[]> {
 export async function notifyMetaChanges(now = new Date()): Promise<{ places: string[]; sent: number }> {
   const places = await pendingMetaChanges();
   if (!places.length) throw new HttpError(400, "VALIDATION_ERROR", "Nenhuma Meta mudou desde o último aviso");
-  const sent = await sendPush("meta", (l) => metaUpdatedPush(places, l));
+  const sent = await sendPush("meta", (l) => metaUpdatedPush(places, l)).catch((e) => {
+    console.error("push", e);
+    return 0;
+  });
   await prisma.settings.update({ where: { id: 1 }, data: { metaNotifiedAt: now } });
   return { places, sent };
 }

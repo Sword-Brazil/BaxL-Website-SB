@@ -102,7 +102,7 @@ export async function sendDueReminders(now = new Date()): Promise<number> {
     // Marca antes de enviar: duas execuções seguidas não mandam o mesmo lembrete duas vezes.
     const { count } = await prisma.eventReminder.updateMany({ where: { id: r.id, sentAt: null }, data: { sentAt: now } });
     if (!count || now.getTime() - at > STALE_MS) continue;
-    await sendPush("events", (l) => eventReminderPush(r.event, r.leadMinutes as ReminderLead, l), [r.userId]);
+    await sendPush("events", (l) => eventReminderPush(r.event, r.leadMinutes as ReminderLead, l), [r.userId]).catch((e) => console.error("push", e));
     sent++;
   }
   return sent;
