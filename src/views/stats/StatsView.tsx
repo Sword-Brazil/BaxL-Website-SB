@@ -29,6 +29,7 @@ import { HelpHint } from "@/views/layout/HelpHint";
 import { CtpBadge } from "@/views/shared/CtpBadge";
 import { QueryState } from "@/views/shared/QueryState";
 import { TeamStrip } from "@/views/shared/TeamStrip";
+import { useCtpNames } from "@/viewmodels/useCtpNames";
 
 const WEEK_KEYS = ["w1", "w2", "w3", "w4"] as const;
 const BAR_ROW_PX = 28;
@@ -328,10 +329,12 @@ function MyTeamsCard({ vm }: { vm: ReturnType<typeof useStatsViewModel> }) {
 
 function CtpChart({ vm }: { vm: ReturnType<typeof useStatsViewModel> }) {
   const { t } = useTranslation(["stats", "common", "roster"]);
+  const names = useCtpNames();
+  const typeName = (code: string) => names.typeName(vm.catalog.ctpTypes.find((type) => type.code === code) ?? { code });
   const config = Object.fromEntries(
     CTP_QUALITIES.map((q, i) => [q, { label: t(`common:quality.${q}`), color: `var(--ramp3-${i + 1})` }]),
   ) satisfies ChartConfig;
-  const data = vm.usage.map((r) => ({ name: t(`common:ctp.${r.type}`), ...r.counts, total: r.total }));
+  const data = vm.usage.map((r) => ({ name: typeName(r.type), ...r.counts, total: r.total }));
 
   return (
     <Card>
@@ -394,7 +397,7 @@ function CtpChart({ vm }: { vm: ReturnType<typeof useStatsViewModel> }) {
                   <TableBody>
                     {vm.usage.map((r) => (
                       <TableRow key={r.type}>
-                        <TableCell className="font-medium">{t(`common:ctp.${r.type}`)}</TableCell>
+                        <TableCell className="font-medium">{typeName(r.type)}</TableCell>
                         {CTP_QUALITIES.map((q) => (
                           <TableCell key={q} className="text-right tabular-nums">
                             {r.counts[q]}

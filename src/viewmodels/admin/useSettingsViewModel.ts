@@ -3,13 +3,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { adminApi } from "@/models/api/admin";
+import { fromBrtLocal, toBrtLocal } from "@/models/rules/battleClock";
 import { SettingsSchema } from "@/models/schemas/admin";
 
 type FormValues = { anchorLocal: string; dayTurnoverHour: number; weeklyResetHour: number };
 
-/** "YYYY-MM-DDTHH:mm" no horário de Brasília (UTC-3) ↔ ISO UTC. */
-const toBrtLocal = (iso: string) => new Date(Date.parse(iso) - 3 * 3_600_000).toISOString().slice(0, 16);
-const fromBrtLocal = (local: string) => new Date(`${local}:00-03:00`).toISOString();
 
 export function useSettingsViewModel(messages: { saved: string }) {
   const qc = useQueryClient();

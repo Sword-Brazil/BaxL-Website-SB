@@ -63,6 +63,21 @@ model Uniform {
   @@unique([agentId, slug])
 }
 
+// Tipo de CTP (Fúria, Liberação...): os 6 do lançamento e os novos que o admin cadastra.
+// `code` é o que fica em Ctp.type; as 3 cores (uma por qualidade) "pintam" quem usa o CTP.
+model CtpType {
+  code           String   @id
+  name           String
+  nameEn         String?
+  colorNormal    String
+  colorMighty    String
+  colorBrilliant String
+  position       Int      @default(0)
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
 model Ctp {
   id              String           @id @default(cuid())
   type            String
@@ -82,19 +97,29 @@ model Ctp {
 // ---------- Calendário e restrições ----------
 
 model Settings {
-  id              Int      @id @default(1)
-  cycleAnchor     DateTime
-  dayTurnoverHour Int      @default(12)
-  weeklyResetHour Int      @default(22)
-  baiWeekday      Int      @default(3)
+  id                 Int       @id @default(1)
+  cycleAnchor        DateTime
+  dayTurnoverHour    Int       @default(12)
+  weeklyResetHour    Int       @default(22)
+  baiWeekday         Int       @default(3)
   // Temporada atual (SEASONS): o par de efeitos que atordoa o chefe na BAX e na BAL.
-  season          String   @default("PARALYSIS_SHOCK")
+  season             String    @default("PARALYSIS_SHOCK")
   // Ciclo (cycleNumber) em que `season` valia: a cada Dia 1 a temporada passa para a seguinte.
-  seasonCycle     Int?
+  seasonCycle        Int?
   // Dias de BAX/BAL sem restrição e a BAI com as mesmas equipes e reservas: editar um copia para os outros.
-  syncFreeDays    Boolean  @default(true)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  syncFreeDays       Boolean   @default(true)
+  // Modo manutenção ligado pelo admin: o site fica bloqueado para quem não é admin.
+  maintenance        Boolean   @default(false)
+  maintenanceMessage String?
+  maintenanceUntil   DateTime?
+  // Último "Avisar jogadores" das Metas: o próximo aviso lista o que mudou depois disso.
+  metaNotifiedAt     DateTime?
+  // Lugares alterados que a data de edição das equipes não mostra (equipe apagada, CTP trocado).
+  metaPendingPlaces  String[]  @default([])
+  // Senha do agendador (pg_cron do Supabase) para a rota que envia os lembretes.
+  cronToken          String    @default(dbgenerated("gen_random_uuid()::text"))
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 }
 
 model BattleDay {
@@ -239,21 +264,23 @@ model BaiBoss {
 // Todo login é nome de usuário + senha (sem e-mail). Só administradores criam contas e trocam
 // senhas (não há cadastro nem "esqueci a senha").
 model User {
-  id           String             @id @default(cuid())
+  id                String             @id @default(cuid())
   // Guardado em minúsculas, com espaços simples (ex.: "sword menezes").
-  username     String             @unique
+  username          String             @unique
   // Chaves de identidade (src/models/rules/userIdentity.ts): bloqueiam a mesma pessoa em duas
   // contas, com o nome escrito de outro jeito. Preenchidas pelo usersService.
-  usernameKey  String?            @unique
-  passwordHash String
-  nickname     String?
-  nicknameKey  String?            @unique
-  role         String             @default("USER")
-  selections   UserSelectionsDoc?
-  metaTeams    MetaTeam[]
-  notices      SecurityNotice[]
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
+  usernameKey       String?            @unique
+  passwordHash      String
+  nickname          String?
+  nicknameKey       String?            @unique
+  role              String             @default("USER")
+  selections        UserSelectionsDoc?
+  metaTeams         MetaTeam[]
+  notices           SecurityNotice[]
+  pushSubscriptions PushSubscription[]
+  eventReminders    EventReminder[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 }
 
 // Elenco, equipes, CTPs e nome no jogo do jogador logado (documento JSON), iguais em todo aparelho.
@@ -288,4 +315,54 @@ model SecurityNotice {
   updatedAt       DateTime  @updatedAt
 
   @@index([userId, dismissedAt])
+}
+
+// ---------- Notificações externas (Web Push) ----------
+
+// Um aparelho que aceitou notificações, com os tipos que a pessoa quer receber nele.
+model PushSubscription {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint         String   @unique
+  p256dh           String
+  auth             String
+  locale           String   @default("pt-BR")
+  wantsEvents      Boolean  @default(true)
+  wantsMeta        Boolean  @default(true)
+  wantsMaintenance Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// Mega evento do jogo cadastrado pelo admin; cada jogador escolhe se e quando quer o lembrete.
+model MegaEvent {
+  id          String          @id @default(cuid())
+  name        String
+  nameEn      String?
+  description String?
+  startsAt    DateTime
+  endsAt      DateTime?
+  reminders   EventReminder[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([startsAt])
+}
+
+// Lembrete de um jogador para um evento, `leadMinutes` antes do início (0 = na hora).
+model EventReminder {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventId     String
+  event       MegaEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  leadMinutes Int
+  sentAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([userId, eventId, leadMinutes])
+  @@index([sentAt])
 }

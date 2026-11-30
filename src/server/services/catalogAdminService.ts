@@ -1,6 +1,8 @@
-import type { AgentInput, CtpInput } from "@/models/schemas/admin";
+import type { AgentInput, CtpInput, CtpTypeInput } from "@/models/schemas/admin";
+import { slugify } from "@/models/rules/slug";
 import { prisma } from "@/server/db";
 import { HttpError } from "@/server/http";
+import { markMetaChanged, placesOfMembers } from "./metaChanges";
 
 const agentData = (input: AgentInput) => ({
   slug: input.slug,
@@ -79,7 +81,36 @@ export async function updateAgent(id: string, input: AgentInput) {
   });
 }
 
+/** Código de um tipo novo, a partir do nome ("Foco Total" → "FOCO_TOTAL"). */
+export const ctpTypeCode = (name: string) => slugify(name).replace(/-/g, "_").toUpperCase().slice(0, 30);
+
+/** Cria (sem `code`) ou edita um tipo de CTP. O código nasce do nome e não muda depois. */
+export async function saveCtpType(input: CtpTypeInput, code?: string) {
+  const data = {
+    name: input.name,
+    nameEn: input.nameEn || null,
+    colorNormal: input.colors.NORMAL,
+    colorMighty: input.colors.MIGHTY,
+    colorBrilliant: input.colors.BRILLIANT,
+    active: input.active ?? true,
+  };
+  if (code) {
+    if (!(await prisma.ctpType.findUnique({ where: { code } }))) throw new HttpError(404, "NOT_FOUND", "Tipo de CTP não encontrado");
+    return prisma.ctpType.update({ where: { code }, data });
+  }
+  const newCode = ctpTypeCode(input.name);
+  if (!/^[A-Z][A-Z0-9_]{1,29}$/.test(newCode)) throw new HttpError(400, "VALIDATION_ERROR", "Use um nome com letras");
+  if (await prisma.ctpType.findUnique({ where: { code: newCode } })) {
+    throw new HttpError(409, "CONFLICT", "Já existe um tipo de CTP com esse nome");
+  }
+  const last = await prisma.ctpType.aggregate({ _max: { position: true } });
+  return prisma.ctpType.create({ data: { ...data, code: newCode, position: (last._max.position ?? 0) + 1 } });
+}
+
 export async function saveCtp(input: CtpInput, id?: string) {
+  if (!(await prisma.ctpType.findUnique({ where: { code: input.type } }))) {
+    throw new HttpError(400, "VALIDATION_ERROR", "Tipo de CTP não cadastrado");
+  }
   if (id) {
     const existing = await prisma.ctp.findUnique({ where: { id } });
     if (!existing) throw new HttpError(404, "NOT_FOUND", "CTP não encontrado");
@@ -101,6 +132,8 @@ export async function saveCtp(input: CtpInput, id?: string) {
  */
 export async function deleteCtp(id: string) {
   if (!(await prisma.ctp.findUnique({ where: { id } }))) throw new HttpError(404, "NOT_FOUND", "CTP não encontrado");
+  // As equipes Meta que recomendavam o CTP mudam: entram no próximo "Avisar jogadores".
+  await markMetaChanged(prisma, await placesOfMembers(prisma, { ctpId: id }));
   await prisma.$transaction([
     prisma.metaTeamMember.updateMany({ where: { ctpId: id }, data: { ctpId: null } }),
     // Os personagens que tinham o CTP no slot 1 ou 2 da Meta ficam sem ele.

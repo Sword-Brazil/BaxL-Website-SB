@@ -16,7 +16,8 @@
     "login": "Sign in",
     "synced": "Synced with your account",
     "scores": "Scores",
-    "about": "About the site"
+    "about": "About the site",
+    "notifications": "Notifications"
   },
   "modes": {
     "BAX": "Alliance Battle Extreme",
@@ -234,7 +235,8 @@
     "uniformRequired": "Add at least one uniform",
     "uniformRepeated": "Repeated uniform",
     "rotationVideo": "Invalid video link: use an https YouTube link or a .mp4/.webm file",
-    "rotationRequired": "Write the rotation"
+    "rotationRequired": "Write the rotation",
+    "color": "Use a color in the #RRGGBB format"
   },
   "security": {
     "label": "Account security notices",
@@ -384,6 +386,17 @@
   "maintenance": {
     "autoCheck": "This screen checks again every 30 seconds and takes you back to the site as soon as everything is ready.",
     "retry": "Try now",
-    "checking": "Checking…"
+    "checking": "Checking…",
+    "until": "Expected back: {{time}} (Brasília time)",
+    "adminLogin": "I'm an admin: sign in",
+    "adminBanner": {
+      "title": "Maintenance mode is on",
+      "text": "Only admins can see the site; other players see the maintenance screen.",
+      "link": "Turn it off in Notices"
+    }
+  },
+  "strikerPalette": {
+    "search": "Search Striker",
+    "none": "No Striker found"
   }
 }

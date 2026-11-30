@@ -3,6 +3,10 @@
   "subtitle": "Mark the agents and uniforms you own. This powers your team builder and suggestions.",
   "search": "Search agent…",
   "filters": "Filters",
+  "ctpFilter": {
+    "type": "Equipped CTP",
+    "quality": "CTP quality"
+  },
   "clearFilters": "Clear filters",
   "owned": "{{owned}} of {{total}} agents",
   "markAgent": "Mark all uniforms",

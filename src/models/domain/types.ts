@@ -69,6 +69,20 @@ export interface Ctp {
   quality: CtpQuality;
   imagePath: string;
   active: boolean;
+  /** Cor do tipo nesta qualidade e nome do tipo (vêm do cadastro de tipos). */
+  color?: string;
+  typeName?: string;
+  typeNameEn?: string | null;
+}
+
+/** Tipo de CTP cadastrado: os do lançamento e os novos, na ordem do admin. */
+export interface CtpTypeInfo {
+  code: CtpType;
+  name: string;
+  nameEn: string | null;
+  colors: Record<CtpQuality, string>;
+  position: number;
+  active: boolean;
 }
 
 export interface Criterion {
@@ -242,6 +256,7 @@ export interface BaiContent {
 export interface Catalog {
   agents: Agent[];
   ctps: Ctp[];
+  ctpTypes: CtpTypeInfo[];
 }
 
 /** Um modo (BAX ou BAL) dentro de um dia do ciclo. */

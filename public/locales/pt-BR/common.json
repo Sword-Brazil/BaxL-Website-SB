@@ -16,7 +16,8 @@
     "login": "Entrar",
     "synced": "Sincronizado com a sua conta",
     "scores": "Pontuações",
-    "about": "Sobre o site"
+    "about": "Sobre o site",
+    "notifications": "Notificações"
   },
   "modes": {
     "BAX": "Batalha de Aliança Extrema",
@@ -234,7 +235,8 @@
     "uniformRequired": "Cadastre ao menos um uniforme",
     "uniformRepeated": "Uniforme repetido",
     "rotationVideo": "Link de vídeo inválido: use um link https do YouTube ou de um arquivo .mp4/.webm",
-    "rotationRequired": "Escreva a rotação"
+    "rotationRequired": "Escreva a rotação",
+    "color": "Use uma cor no formato #RRGGBB"
   },
   "security": {
     "label": "Avisos de segurança da conta",
@@ -384,6 +386,17 @@
   "maintenance": {
     "autoCheck": "Esta tela confere sozinha a cada 30 segundos e volta para o site assim que tudo estiver pronto.",
     "retry": "Tentar agora",
-    "checking": "Conferindo…"
+    "checking": "Conferindo…",
+    "until": "Previsão de volta: {{time}} (Brasília)",
+    "adminLogin": "Sou admin: entrar",
+    "adminBanner": {
+      "title": "Modo manutenção ligado",
+      "text": "Só os admins estão vendo o site; os outros jogadores veem a tela de manutenção.",
+      "link": "Desligar em Avisos"
+    }
+  },
+  "strikerPalette": {
+    "search": "Buscar Striker",
+    "none": "Nenhum Striker encontrado"
   }
 }

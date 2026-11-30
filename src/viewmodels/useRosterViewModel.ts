@@ -6,7 +6,7 @@ import { CRITERION_ATTRIBUTES, type CriterionAttribute } from "@/models/domain/e
 import type { Agent } from "@/models/domain/types";
 import type { CtpSlot } from "@/models/rules/ctpAssign";
 import { matchesRestriction } from "@/models/rules/restriction";
-import { ownedAgentIds, rosterAgents, uniformsInTeams, visibleUniforms } from "@/models/rules/roster";
+import { matchesEquippedCtp, ownedAgentIds, rosterAgents, uniformsInTeams, visibleUniforms, type CtpFilter } from "@/models/rules/roster";
 import { UserSelectionsSchema } from "@/models/schemas/selections";
 import { useSelectionsStore } from "./stores/selectionsStore";
 import { searchNames, useCatalogViewModel } from "./useCatalogViewModel";
@@ -24,6 +24,7 @@ export function useRosterViewModel(messages: { imported: string; invalid: string
   const equipment = doc.equipment?.ctpByAgent ?? {};
   const equipment2 = doc.equipment?.ctp2ByAgent ?? {};
   const [filters, setFilters] = useState<Filters>({});
+  const [ctpFilter, setCtpFilter] = useState<CtpFilter>({});
 
   const owned = useMemo(() => new Set(doc.roster.ownedUniformIds), [doc.roster.ownedUniformIds]);
   const activeAgents = useMemo(() => rosterAgents(catalog.agents, usedUniforms), [catalog.agents, usedUniforms]);
@@ -32,8 +33,16 @@ export function useRosterViewModel(messages: { imported: string; invalid: string
   const agents = useMemo(() => {
     const q = search.trim().toLowerCase();
     const criteria = CRITERION_ATTRIBUTES.flatMap((a) => (filters[a] ? [{ attribute: a, value: filters[a]! }] : []));
-    return activeAgents.filter((a) => (!q || searchNames(a).some((n) => n.toLowerCase().includes(q))) && a.uniforms.some((u) => matchesRestriction(u, criteria)));
-  }, [activeAgents, search, filters]);
+    return activeAgents.filter(
+      (a) =>
+        (!q || searchNames(a).some((n) => n.toLowerCase().includes(q))) &&
+        a.uniforms.some((u) => matchesRestriction(u, criteria)) &&
+        // CTP equipado (slot 1 ou 2): só conta em personagem possuído, como no resto do elenco.
+        (!(ctpFilter.type || ctpFilter.quality) ||
+          (ownedAgents.has(a.id) && matchesEquippedCtp([equipment[a.id], equipment2[a.id]], catalog.ctpById, ctpFilter))),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeAgents, search, filters, ctpFilter, ownedAgents, equipment, equipment2, catalog.ctps]);
 
   const isAgentOwned = (agentId: string) => ownedAgents.has(agentId);
 
@@ -68,8 +77,15 @@ export function useRosterViewModel(messages: { imported: string; invalid: string
     filters,
     setFilter: (attribute: CriterionAttribute, value: string) =>
       setFilters((f) => ({ ...f, [attribute]: value || undefined })),
-    clearFilters: () => setFilters({}),
-    hasFilters: Object.values(filters).some(Boolean) || !!search,
+    /** Tipos de CTP para o filtro (os ativos, na ordem do admin). */
+    ctpTypes: catalog.ctpTypes.filter((type) => type.active),
+    ctpFilter,
+    setCtpFilter: (patch: CtpFilter) => setCtpFilter((f) => ({ ...f, ...patch })),
+    clearFilters: () => {
+      setFilters({});
+      setCtpFilter({});
+    },
+    hasFilters: Object.values(filters).some(Boolean) || !!ctpFilter.type || !!ctpFilter.quality || !!search,
     exportBackup: () => {
       const blob = new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);

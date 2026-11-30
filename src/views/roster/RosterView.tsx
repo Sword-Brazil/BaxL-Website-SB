@@ -14,7 +14,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { CRITERION_ATTRIBUTES, CRITERION_VALUES } from "@/models/domain/enums";
+import { CRITERION_ATTRIBUTES, CRITERION_VALUES, CTP_QUALITIES } from "@/models/domain/enums";
 import { ctpColor } from "@/models/domain/ctpColors";
 import type { Agent } from "@/models/domain/types";
 import { CTP_SLOTS, type CtpSlot } from "@/models/rules/ctpAssign";
@@ -27,6 +27,7 @@ import { ResetTeamsOptions } from "@/views/shared/ResetTeamsOptions";
 import { CtpPicker } from "@/views/shared/CtpPicker";
 import { HelpHint } from "@/views/layout/HelpHint";
 import { QueryState } from "@/views/shared/QueryState";
+import { useCtpNames } from "@/viewmodels/useCtpNames";
 
 type RosterVm = ReturnType<typeof useRosterViewModel>;
 
@@ -36,6 +37,7 @@ type RosterVm = ReturnType<typeof useRosterViewModel>;
  */
 function RosterCtpSlot({ agent, vm, n, dragging }: { agent: Agent; vm: RosterVm; n: CtpSlot; dragging: boolean }) {
   const { t } = useTranslation(["roster", "common"]);
+  const names = useCtpNames();
   const ctp = vm.equippedCtpOf(agent.id, n);
   const { setNodeRef, isOver } = useDroppable({ id: `agent:${agent.id}:${n}` });
   return (
@@ -72,7 +74,7 @@ function RosterCtpSlot({ agent, vm, n, dragging }: { agent: Agent; vm: RosterVm;
                 className="motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:fade-in motion-safe:duration-300"
               />
               <span className="min-w-0 flex-1 truncate">
-                {t(`common:ctp.${ctp.type}`)} · {t(`common:quality.${ctp.quality}`)}
+                {names.ctpName(ctp)}
               </span>
               <span className="shrink-0 text-energy">{t("common:ctpPicker.change")}</span>
             </>
@@ -210,7 +212,8 @@ export function RosterView() {
   );
   const [draggingCtp, setDraggingCtp] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const activeFilters = Object.values(vm.filters).filter(Boolean).length;
+  const names = useCtpNames();
+  const activeFilters = Object.values(vm.filters).filter(Boolean).length + [vm.ctpFilter.type, vm.ctpFilter.quality].filter(Boolean).length;
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     setDraggingCtp(null);
     if (!over) return;
@@ -290,6 +293,42 @@ export function RosterView() {
                   </ToggleGroup>
                 </div>
               ))}
+              {/* CTP equipado (slot 1 ou 2): tipo, qualidade ou os dois. */}
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+                <span className="text-xs text-muted-foreground sm:w-28 sm:shrink-0">{t("roster:ctpFilter.type")}</span>
+                <ToggleGroup
+                  type="single"
+                  size="sm"
+                  variant="outline"
+                  value={vm.ctpFilter.type ?? ""}
+                  onValueChange={(v) => vm.setCtpFilter({ type: v || undefined })}
+                  className="flex-wrap"
+                >
+                  {vm.ctpTypes.map((type) => (
+                    <ToggleGroupItem key={type.code} value={type.code} className="gap-1.5">
+                      <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: type.colors.MIGHTY }} />
+                      {names.typeName(type)}
+                    </ToggleGroupItem>
+                  ))}
+                </ToggleGroup>
+              </div>
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+                <span className="text-xs text-muted-foreground sm:w-28 sm:shrink-0">{t("roster:ctpFilter.quality")}</span>
+                <ToggleGroup
+                  type="single"
+                  size="sm"
+                  variant="outline"
+                  value={vm.ctpFilter.quality ?? ""}
+                  onValueChange={(v) => vm.setCtpFilter({ quality: v || undefined })}
+                  className="flex-wrap"
+                >
+                  {CTP_QUALITIES.map((q) => (
+                    <ToggleGroupItem key={q} value={q}>
+                      {t(`common:quality.${q}`)}
+                    </ToggleGroupItem>
+                  ))}
+                </ToggleGroup>
+              </div>
             </div>
             {vm.hasFilters && (
               <Button

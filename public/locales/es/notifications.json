@@ -1,0 +1,54 @@
+{
+  "title": "Notificaciones",
+  "subtitle": "Recibe en el celular o en el PC los recordatorios de los mega eventos y los avisos de Meta actualizada y de mantenimiento del sitio.",
+  "device": {
+    "title": "Este dispositivo",
+    "text": "Cada dispositivo se activa por separado: actívalo en todos en los que quieras recibirlas.",
+    "enable": "Activar notificaciones",
+    "disable": "Desactivar en este dispositivo",
+    "enabled": "Notificaciones activadas en este dispositivo",
+    "disabled": "Notificaciones desactivadas en este dispositivo",
+    "notConfigured": "Las notificaciones aún no están configuradas en el sitio. Avisa a la administración.",
+    "install": {
+      "title": "Instala la app primero",
+      "text": "En iPhone/iPad, las notificaciones solo funcionan con el sitio instalado: toca Compartir y luego \"Agregar a pantalla de inicio\". Ábrelo desde el ícono y vuelve aquí."
+    },
+    "blocked": {
+      "title": "Notificaciones bloqueadas",
+      "text": "Bloqueaste las notificaciones de este sitio en el navegador. Permítelas en la configuración del sitio (ícono del candado junto a la dirección) y vuelve aquí."
+    },
+    "unsupported": {
+      "title": "Este navegador no recibe notificaciones",
+      "text": "Usa la app instalada o un navegador actualizado (Chrome, Edge, Firefox o Safari)."
+    }
+  },
+  "kinds": {
+    "events": {
+      "label": "Mega eventos",
+      "text": "Los recordatorios que actives en cada evento, abajo."
+    },
+    "meta": {
+      "label": "Meta actualizada",
+      "text": "Cuando la administración avise que la Meta de algún día cambió."
+    },
+    "maintenance": {
+      "label": "Mantenimiento del sitio",
+      "text": "Cuando el sitio entre en mantenimiento y cuando vuelva."
+    }
+  },
+  "events": {
+    "title": "Mega eventos",
+    "text": "Elige cuándo quieres el recordatorio de cada evento (puedes marcar más de uno).",
+    "remind": "Recordar:",
+    "empty": "Aún no hay eventos.",
+    "needsDevice": "Activa las notificaciones en este dispositivo para recibir los recordatorios.",
+    "saved": "Recordatorio guardado",
+    "removed": "Recordatorio quitado",
+    "leads": {
+      "0": "Al empezar",
+      "15": "15 min antes",
+      "60": "1 h antes",
+      "1440": "1 día antes"
+    }
+  }
+}
