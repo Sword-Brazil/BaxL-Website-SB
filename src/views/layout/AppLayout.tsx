@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useTranslation } from "next-i18next/pages";
 import { useTheme } from "next-themes";
-import { BellIcon, CircleHelpIcon, CloudCheckIcon, HammerIcon, LanguagesIcon, LogInIcon, LogOutIcon, MenuIcon, MoonIcon, ShieldIcon, SunIcon, UserRoundIcon } from "lucide-react";
+import { BellIcon, CircleHelpIcon, CloudCheckIcon, HammerIcon, LanguagesIcon, LayoutGridIcon, LogInIcon, LogOutIcon, MenuIcon, MoonIcon, ShieldIcon, SunIcon, UserRoundIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -50,6 +50,7 @@ function MobileNav({ pathname }: { pathname: string }) {
   const { isAdmin } = useAuthViewModel();
   const items = [
     ...NAV,
+    { href: "/sites-da-alianca", key: "sites" } as const,
     { href: "/notificacoes", key: "notifications" } as const,
     { href: "/sobre", key: "about" } as const,
     ...(isAdmin ? [{ href: "/admin", key: "admin" } as const] : []),
@@ -68,6 +69,7 @@ function MobileNav({ pathname }: { pathname: string }) {
               {item.key === "admin" && <ShieldIcon data-icon="inline-start" />}
               {item.key === "about" && <CircleHelpIcon data-icon="inline-start" />}
               {item.key === "notifications" && <BellIcon data-icon="inline-start" />}
+              {item.key === "sites" && <LayoutGridIcon data-icon="inline-start" />}
               {t(`nav.${item.key}`)}
             </Link>
           </Button>
@@ -170,6 +172,12 @@ function AccountMenu() {
             {t("nav.about")}
           </Link>
         </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/sites-da-alianca">
+            <LayoutGridIcon />
+            {t("nav.sites")}
+          </Link>
+        </DropdownMenuItem>
         {isAdmin && (
           <DropdownMenuItem asChild>
             <Link href="/admin">
@@ -228,7 +236,7 @@ export function AppLayout({ title, children, wide = false }: { title?: string; c
         <title>{pageTitle}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta property="og:title" content={pageTitle} />
-        <meta property="og:image" content="/brand/og.jpg" />
+        <meta property="og:image" content="/brand/og-logo.jpg" />
       </Head>
       <div className="flex min-h-dvh flex-col">
         <header className="sticky top-0 z-40 border-b border-energy/15 bg-background/95">
@@ -287,6 +295,21 @@ export function AppLayout({ title, children, wide = false }: { title?: string; c
             <div className="ml-auto flex items-center gap-1">
               {isLoggedIn && <SupportButton />}
               {isLoggedIn && (
+                // Fora do menu principal do PC (não cabe mais um item em 1280px): ícone ao lado do sino.
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="icon-sm"
+                  className={cn("hidden sm:inline-flex", isActive(pathname, "/sites-da-alianca") && "text-energy")}
+                  aria-label={t("nav.sites")}
+                  title={t("nav.sites")}
+                >
+                  <Link href="/sites-da-alianca">
+                    <LayoutGridIcon />
+                  </Link>
+                </Button>
+              )}
+              {isLoggedIn && (
                 <Button asChild variant="ghost" size="icon-sm" className="hidden sm:inline-flex" aria-label={t("nav.notifications")} title={t("nav.notifications")}>
                   <Link href="/notificacoes">
                     <BellIcon />
@@ -326,6 +349,10 @@ export function AppLayout({ title, children, wide = false }: { title?: string; c
               <p>
                 <Link href="/sobre" className="text-energy/90 underline-offset-4 hover:underline">
                   {t("nav.about")}
+                </Link>
+                {" · "}
+                <Link href="/sites-da-alianca" className="text-energy/90 underline-offset-4 hover:underline">
+                  {t("nav.sites")}
                 </Link>
               </p>
             )}

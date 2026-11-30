@@ -13,14 +13,8 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
     // xl:shrink-0: ao lado do menu completo, o nome e o subtítulo não são espremidos (quebravam em
     // duas linhas e invadiam o menu). Abaixo disso, o subtítulo pode quebrar como antes.
     <Link href="/" className="flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50 xl:shrink-0">
-      <Image
-        src="/brand/sword-brazil-mark.png"
-        alt=""
-        width={40}
-        height={40}
-        priority
-        className="chamfer-sm size-10 object-cover ring-1 ring-energy/40"
-      />
+      {/* Logo recortado, sem fundo: aparece inteiro, sem moldura nem corte nos cantos. */}
+      <Image src="/brand/logo.png" alt="" width={497} height={512} priority className="h-12 w-auto shrink-0 object-contain" />
       <span className={cn("flex flex-col leading-none", compact && "max-[400px]:sr-only")}>
         <span className="font-heading text-base font-bold tracking-widest whitespace-nowrap text-energy uppercase max-[380px]:text-sm max-[380px]:tracking-wider">
           {t("brand.name")}
