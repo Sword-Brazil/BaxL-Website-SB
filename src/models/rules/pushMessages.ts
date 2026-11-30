@@ -56,7 +56,7 @@ export function maintenancePush(on: boolean, message: string | null, until: Date
   if (!on) {
     return {
       title: { "pt-BR": "Site de volta", en: "Site is back", es: "El sitio volvió" }[l],
-      body: { "pt-BR": "A manutenção terminou: já pode usar o site.", en: "Maintenance is over: you can use the site again.", es: "El mantenimiento terminó: ya puedes usar el sitio." }[l],
+      body: { "pt-BR": "Manutenção finalizada.", en: "Maintenance finished.", es: "Mantenimiento finalizado." }[l],
       url: "/",
       tag: "maintenance",
     };
@@ -64,7 +64,9 @@ export function maintenancePush(on: boolean, message: string | null, until: Date
   const time = until
     ? until.toLocaleString(l, { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
     : null;
-  const base = message?.trim() || { "pt-BR": "O site vai ficar em manutenção.", en: "The site will be under maintenance.", es: "El sitio estará en mantenimiento." }[l];
+  const base =
+    message?.trim() ||
+    { "pt-BR": "Manutenção no sistema iniciada, por favor, aguarde.", en: "System maintenance started, please wait.", es: "Mantenimiento del sistema iniciado, por favor, espera." }[l];
   const back = time ? { "pt-BR": ` Previsão de volta: ${time}.`, en: ` Expected back: ${time}.`, es: ` Vuelve aprox.: ${time}.` }[l] : "";
   return { title: { "pt-BR": "Site em manutenção", en: "Site under maintenance", es: "Sitio en mantenimiento" }[l], body: base + back, url: "/", tag: "maintenance" };
 }

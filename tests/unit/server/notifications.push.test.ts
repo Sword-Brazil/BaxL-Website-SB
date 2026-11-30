@@ -120,7 +120,10 @@ describe("notificações externas", () => {
     await setMaintenance({ on: true, message: "Outra" });
     expect(sent).toHaveLength(1);
     await setMaintenance({ on: false });
-    expect(sent[1].payload.title).toBe("Site de volta");
+    await setMaintenance({ on: true });
+    expect(sent[2].payload.body).toBe("Manutenção no sistema iniciada, por favor, aguarde.");
+    await setMaintenance({ on: false });
+    expect(sent[1].payload).toMatchObject({ title: "Site de volta", body: "Manutenção finalizada." });
     await assertNotInMaintenance(req("/api/cycle"), res);
   });
 
