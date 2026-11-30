@@ -56,8 +56,16 @@
   border-radius: 0.75rem;
 }
 
+/* Sites da aliança: o "núcleo" pulsando dos logos do Catálogo de Artefatos e do Simulador de Cartas. */
+@keyframes site-hex-pulse {
+  0%, 100% { stroke-opacity: 0.5; }
+  50% { stroke-opacity: 1; }
+}
+.site-hex-core { animation: site-hex-pulse 3s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   .roster-ctp-neon::after { animation: none; opacity: 0; }
+  .site-hex-core { animation: none; }
 }
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
