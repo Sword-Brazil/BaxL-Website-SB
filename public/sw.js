@@ -1,10 +1,10 @@
 // Service worker do app instalado (PWA). Não guarda páginas nem dados: o site é privado e sempre
 // vem da rede. Sem internet, a navegação mostra a página "sem conexão" em vez do erro do navegador.
-const CACHE = "mff-offline-v1";
+const CACHE = "mff-offline-v2";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([OFFLINE_URL, "/pwa/icon-192.png"])));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([OFFLINE_URL, "/brand/logo.png", "/brand/logo-favicon.png"])));
   self.skipWaiting();
 });
 
@@ -33,8 +33,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || "Sword Brasil", {
       body: data.body || "",
-      icon: "/pwa/icon-192.png",
-      badge: "/pwa/icon-192.png",
+      icon: "/pwa/logo-192.png",
+      badge: "/pwa/logo-192.png",
       tag: data.tag,
       data: { url: data.url || "/" },
     }),
