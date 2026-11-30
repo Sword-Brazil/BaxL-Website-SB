@@ -27,6 +27,7 @@ export const VALIDATION = {
   uniformRepeated: "Uniforme repetido",
   rotationVideo: "Link de vídeo inválido: use um link https do YouTube ou de um arquivo .mp4/.webm",
   rotationRequired: "Escreva a rotação",
+  color: "Use uma cor no formato #RRGGBB",
 } as const;
 
 export type ValidationCode = keyof typeof VALIDATION;

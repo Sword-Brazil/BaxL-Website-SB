@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { AgentInput } from "@/models/schemas/admin";
 import { prisma } from "@/server/db";
-import { updateAgent } from "@/server/services/catalogAdminService";
+import { CTP_TYPES } from "@/models/domain/enums";
+import { saveCtp, saveCtpType, updateAgent } from "@/server/services/catalogAdminService";
+import { getCatalog } from "@/server/services/catalogService";
 import { getSeason, setSeason } from "@/server/services/seasonService";
-import { createAgent } from "./fixtures";
+import { createAgent, seedBase } from "./fixtures";
 
 /** O que a tela do catálogo envia ao salvar o agente como está no banco. */
 async function inputOf(agentId: string): Promise<AgentInput> {
@@ -123,5 +125,29 @@ describe("temporada", () => {
     await prisma.settings.create({ data: { id: 1, cycleAnchor: new Date("2026-10-22T15:00:00Z"), season: "BURN_FRACTURE" } });
     expect((await getSeason(new Date("2026-11-26T12:00:00Z"))).id).toBe("BURN_FRACTURE");
     expect((await getSeason(new Date("2026-12-17T15:00:00Z"))).id).toBe("SILENCE_TRAP");
+  });
+});
+
+describe("tipos de CTP", () => {
+  const colors = { NORMAL: "#AAAAAA", MIGHTY: "#777777", BRILLIANT: "#333333" };
+
+  it("o admin cadastra um tipo novo; os CTPs dele saem no catálogo com a cor e o nome do tipo", async () => {
+    await seedBase();
+    const type = await saveCtpType({ name: "Foco Total", nameEn: "Full Focus", colors });
+    expect(type).toMatchObject({ code: "FOCO_TOTAL", position: CTP_TYPES.length + 1 });
+    await saveCtp({ type: "FOCO_TOTAL", quality: "MIGHTY", imagePath: "/uploads/foco.png" });
+
+    const catalog = await getCatalog();
+    expect(catalog.ctpTypes.map((t) => t.code).at(-1)).toBe("FOCO_TOTAL");
+    expect(catalog.ctps.at(-1)).toMatchObject({ type: "FOCO_TOTAL", color: "#777777", typeName: "Foco Total", typeNameEn: "Full Focus" });
+
+    await saveCtpType({ name: "Foco", colors: { ...colors, MIGHTY: "#123456" }, active: false }, "FOCO_TOTAL");
+    expect((await getCatalog()).ctps.at(-1)).toMatchObject({ type: "FOCO_TOTAL", color: "#123456", typeName: "Foco" });
+  });
+
+  it("recusa nome repetido e CTP de tipo não cadastrado", async () => {
+    await seedBase();
+    await expect(saveCtpType({ name: "Rage", colors })).rejects.toMatchObject({ status: 409 });
+    await expect(saveCtp({ type: "NAO_EXISTE", quality: "NORMAL", imagePath: "" })).rejects.toMatchObject({ status: 400 });
   });
 });

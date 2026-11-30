@@ -87,7 +87,7 @@ function App({ Component, pageProps }: AppProps) {
         <TooltipProvider>
           <GlobalProgress />
           <Component {...pageProps} />
-          <Toaster richColors position="top-center" />
+          <Toaster richColors closeButton position="top-center" />
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>

@@ -3,6 +3,10 @@
   "subtitle": "Marque os agentes e uniformes que você possui. Isso alimenta a montagem da sua equipe e as sugestões.",
   "search": "Buscar agente…",
   "filters": "Filtros",
+  "ctpFilter": {
+    "type": "CTP equipado",
+    "quality": "Qualidade do CTP"
+  },
   "clearFilters": "Limpar filtros",
   "owned": "{{owned}} de {{total}} agentes",
   "markAgent": "Marcar todos os uniformes",

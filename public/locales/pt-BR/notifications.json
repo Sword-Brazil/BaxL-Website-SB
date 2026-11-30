@@ -1,0 +1,54 @@
+{
+  "title": "Notificações",
+  "subtitle": "Receba no celular ou no PC os lembretes dos mega eventos, os avisos de Meta atualizada e de manutenção do site.",
+  "device": {
+    "title": "Este aparelho",
+    "text": "Cada aparelho ativa separado: ative em todos em que quiser receber.",
+    "enable": "Ativar notificações",
+    "disable": "Desativar neste aparelho",
+    "enabled": "Notificações ativadas neste aparelho",
+    "disabled": "Notificações desativadas neste aparelho",
+    "notConfigured": "As notificações ainda não foram configuradas no site. Avise a administração.",
+    "install": {
+      "title": "Instale o app primeiro",
+      "text": "No iPhone/iPad, as notificações só funcionam com o site instalado: toque em Compartilhar e depois em \"Adicionar à Tela de Início\". Abra pelo ícone e volte aqui."
+    },
+    "blocked": {
+      "title": "Notificações bloqueadas",
+      "text": "Você bloqueou as notificações deste site no navegador. Libere nas configurações do site (ícone do cadeado ao lado do endereço) e volte aqui."
+    },
+    "unsupported": {
+      "title": "Este navegador não recebe notificações",
+      "text": "Use o app instalado ou um navegador atualizado (Chrome, Edge, Firefox ou Safari)."
+    }
+  },
+  "kinds": {
+    "events": {
+      "label": "Mega eventos",
+      "text": "Os lembretes que você ativar em cada evento, abaixo."
+    },
+    "meta": {
+      "label": "Meta atualizada",
+      "text": "Quando a administração avisar que a Meta de algum dia mudou."
+    },
+    "maintenance": {
+      "label": "Manutenção do site",
+      "text": "Quando o site entrar em manutenção e quando voltar."
+    }
+  },
+  "events": {
+    "title": "Mega eventos",
+    "text": "Escolha quando quer o lembrete de cada evento (pode marcar mais de um).",
+    "remind": "Lembrar:",
+    "empty": "Nenhum evento cadastrado por enquanto.",
+    "needsDevice": "Ative as notificações neste aparelho para receber os lembretes.",
+    "saved": "Lembrete salvo",
+    "removed": "Lembrete removido",
+    "leads": {
+      "0": "Na hora",
+      "15": "15 min antes",
+      "60": "1 h antes",
+      "1440": "1 dia antes"
+    }
+  }
+}

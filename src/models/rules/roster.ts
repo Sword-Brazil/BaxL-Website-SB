@@ -28,3 +28,22 @@ export const rosterAgents = (agents: Agent[], used: ReadonlySet<string>) =>
  */
 export const ownedAgentIds = (agents: Agent[], owned: ReadonlySet<string>, used: ReadonlySet<string>) =>
   new Set(rosterAgents(agents, used).filter((a) => visibleUniforms(a, used).some((u) => owned.has(u.id))).map((a) => a.id));
+
+/** Filtro do elenco pelo CTP equipado (tipo, qualidade ou os dois). */
+export interface CtpFilter {
+  type?: string;
+  quality?: string;
+}
+
+/** O personagem tem, no slot 1 ou 2, um CTP equipado que passa no filtro (filtro vazio: todos passam). */
+export function matchesEquippedCtp(
+  equippedIds: (string | undefined)[],
+  ctpById: (id: string) => { type: string; quality: string } | null,
+  filter: CtpFilter,
+): boolean {
+  if (!filter.type && !filter.quality) return true;
+  return equippedIds.some((id) => {
+    const ctp = id ? ctpById(id) : null;
+    return !!ctp && (!filter.type || ctp.type === filter.type) && (!filter.quality || ctp.quality === filter.quality);
+  });
+}

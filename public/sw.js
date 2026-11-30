@@ -21,3 +21,40 @@ self.addEventListener("fetch", (event) => {
   if (event.request.mode !== "navigate") return;
   event.respondWith(fetch(event.request).catch(() => caches.match(OFFLINE_URL)));
 });
+
+// Notificações externas (Web Push): o servidor manda { title, body, url, tag }.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { title: event.data ? event.data.text() : "" };
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title || "Sword Brasil", {
+      body: data.body || "",
+      icon: "/pwa/icon-192.png",
+      badge: "/pwa/icon-192.png",
+      tag: data.tag,
+      data: { url: data.url || "/" },
+    }),
+  );
+});
+
+// Tocar na notificação: volta para uma aba aberta do site (na página do aviso) ou abre uma nova.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || "/", self.location.origin).href;
+  event.waitUntil(
+    // Só abas controladas por este service worker: navigate() falha nas outras (ex.: depois de um
+    // Ctrl+Shift+R). Se falhar mesmo assim, abre uma aba nova em vez de não fazer nada.
+    self.clients
+      .matchAll({ type: "window" })
+      .then((list) => {
+        const open = list.find((c) => c.url.startsWith(self.location.origin));
+        if (open) return open.navigate(url).then((c) => (c || open).focus());
+        return self.clients.openWindow(url);
+      })
+      .catch(() => self.clients.openWindow(url)),
+  );
+});

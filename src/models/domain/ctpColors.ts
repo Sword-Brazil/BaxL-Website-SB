@@ -14,8 +14,9 @@ export const CTP_COLORS: Record<CtpType, Record<CtpQuality, string>> = {
   ASCENT: { BRILLIANT: "#007A3D", MIGHTY: "#1FBF5F", NORMAL: "#8EE6AE" },
 };
 
-export const ctpColor = (ctp: { type: CtpType; quality: CtpQuality } | null | undefined) =>
-  ctp ? CTP_COLORS[ctp.type][ctp.quality] : null;
+/** Cor do CTP: a do cadastro do tipo ou, sem ela, a dos 6 tipos do lançamento. */
+export const ctpColor = (ctp: { type: CtpType; quality: CtpQuality; color?: string } | null | undefined) =>
+  ctp ? (ctp.color ?? CTP_COLORS[ctp.type]?.[ctp.quality] ?? null) : null;
 
 /** Estilo de "pintura" de um personagem com o CTP equipado: borda, faixa lateral e fundo tingido. */
 export function ctpTintStyle(color: string | null) {

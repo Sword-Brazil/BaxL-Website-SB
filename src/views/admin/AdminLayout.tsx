@@ -20,6 +20,7 @@ const NAV = [
   { href: "/admin/rotacoes", key: "rotations" },
   { href: "/admin/ctps", key: "ctps" },
   { href: "/admin/bai", key: "bai" },
+  { href: "/admin/avisos", key: "notices" },
   { href: "/admin/usuarios", key: "users" },
   { href: "/admin/config", key: "settings" },
 ] as const;

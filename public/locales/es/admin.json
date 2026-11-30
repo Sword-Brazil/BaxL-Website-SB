@@ -7,6 +7,7 @@
     "catalog": "Catálogo",
     "ctps": "CTPs",
     "bai": "BAI",
+    "notices": "Avisos",
     "users": "Usuarios",
     "settings": "Configuración",
     "rotations": "Rotaciones"
@@ -100,6 +101,8 @@
     "pickStriker": "Elegir Striker",
     "removeStriker": "Quitar Striker",
     "strikerHelp": "Apoyo desbloqueado en Trascendencia 4: entra en la partida y usa una sola habilidad para daño extra.",
+    "strikerPalette": "Arrastra un Striker hasta el causante de daño",
+    "strikerSameAgent": "El Striker debe ser otro personaje",
     "seasonStrikersHelp": "Striker por temporada (opcional): sin el de la temporada, vale el de arriba.",
     "currentSeason": "actual",
     "video": "Video del equipo",
@@ -179,7 +182,20 @@
     "deactivate": "Desactivar",
     "delete": "Eliminar CTP",
     "deleteConfirm": "¿Eliminar {{name}} para siempre? Los equipos Meta y reservas que lo recomiendan quedarán sin CTP. No se puede deshacer.",
-    "deleted": "CTP eliminado"
+    "deleted": "CTP eliminado",
+    "types": {
+      "help": "¿Salió un CTP nuevo en el juego? Registra el tipo aquí (nombre y colores) y luego agrega las calidades con la imagen de cada una.",
+      "new": "Nuevo tipo de CTP",
+      "edit": "Editar tipo",
+      "newHelp": "El tipo aparece para todos en cuanto tenga al menos un CTP (calidad) registrado.",
+      "editHelp": "Nombre y colores valen para todos los CTP de este tipo.",
+      "name": "Nombre",
+      "nameEn": "Nombre en inglés (opcional)",
+      "colors": "Color de cada calidad",
+      "colorsHelp": "Pintan al personaje que usa el CTP: usa tonos de un mismo color, del más claro (Normal) al más fuerte (Brillante).",
+      "active": "Tipo activo",
+      "builtinName": "Tipo del lanzamiento: el nombre viene de la traducción del sitio. Puedes cambiar los colores y desactivarlo."
+    }
   },
   "bai": {
     "title": "Jefes de la BAI",
@@ -262,6 +278,53 @@
       "detected": "Detectado en los equipos Meta: {{modes}}. Aparece un campo de video para cada modo.",
       "none": "Aún no es Causante de Daño en ningún equipo Meta. Apaga el automático para elegir los modos.",
       "manual": "Elige los modos: aparece un campo de video de demostración para cada uno."
+    }
+  },
+  "notices": {
+    "title": "Avisos",
+    "help": "Notificaciones para los jugadores: aviso de Meta actualizada, modo mantenimiento y mega eventos. Solo las reciben quienes las activaron en su dispositivo (página Notificaciones).",
+    "brt": "Hora de Brasília.",
+    "meta": {
+      "title": "Avisar a los jugadores",
+      "pending_one": "{{count}} lugar con la Meta cambiada desde el último aviso.",
+      "pending_other": "{{count}} lugares con la Meta cambiada desde el último aviso.",
+      "none": "Ninguna Meta cambió desde el último aviso.",
+      "button": "Avisar a los jugadores",
+      "sent_one": "Aviso enviado a {{count}} dispositivo",
+      "sent_other": "Aviso enviado a {{count}} dispositivos",
+      "balFree": "BAL libre"
+    },
+    "maintenance": {
+      "title": "Modo mantenimiento",
+      "text": "Bloquea el sitio para todos menos los admins mientras haces cambios grandes (producción y desarrollo comparten la base de datos). Quienes lo activaron reciben un aviso al encender y al apagar.",
+      "active": "Encendido",
+      "message": "Mensaje para los jugadores (opcional)",
+      "messagePlaceholder": "Ej.: actualización grande del sitio, volvemos pronto.",
+      "until": "Vuelta prevista (opcional)",
+      "turnOn": "Encender mantenimiento",
+      "turnOff": "Apagar mantenimiento",
+      "update": "Actualizar mensaje",
+      "turnedOn": "Mantenimiento encendido: solo los admins usan el sitio",
+      "turnedOff": "Mantenimiento apagado: sitio liberado",
+      "confirmTitle": "¿Encender el modo mantenimiento?",
+      "confirmText": "El sitio queda bloqueado para todos los que no son admin hasta que lo apagues, y quienes activaron las notificaciones reciben el aviso ahora."
+    },
+    "events": {
+      "title": "Mega eventos",
+      "text": "Registra los eventos del juego: cada jugador elige si quiere recordatorio y con cuánta anticipación.",
+      "new": "Nuevo evento",
+      "edit": "Editar evento",
+      "empty": "No hay eventos.",
+      "past": "terminado",
+      "delete": "Eliminar evento",
+      "deleteConfirm": "¿Eliminar \"{{name}}\" y los recordatorios de los jugadores?",
+      "deleted": "Evento eliminado",
+      "dialogHelp": "Cambiar la hora de inicio reprograma los recordatorios ya activados.",
+      "name": "Nombre",
+      "nameEn": "Nombre en inglés (opcional)",
+      "description": "Descripción (opcional)",
+      "startsAt": "Inicio",
+      "endsAt": "Fin (opcional)"
     }
   }
 }

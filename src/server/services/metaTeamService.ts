@@ -8,6 +8,7 @@ import { HttpError } from "@/server/http";
 import { metaTeamInclude } from "@/server/repositories/metaTeamRepository";
 import { assertCtpsExist, assertRestriction, findBattleDay, loadActiveUniforms } from "./curationGuards";
 import { mirrorFreePlace } from "./freeDaysService";
+import { markMetaChanged, placeOf, placesOfMembers } from "./metaChanges";
 import { toMetaTeam } from "./mappers";
 
 /** Strikers dos Causadores de Dano: trajes ativos do catálogo, de um personagem diferente do próprio. */
@@ -34,6 +35,8 @@ async function assertStrikers(members: MetaTeamInput["members"], uniforms: { id:
  * em qualquer dia: o CTP fica no personagem, cada equipe só escolhe o slot.
  */
 async function syncAgentMetaCtps(tx: Prisma.TransactionClient, agentId: string, ctp1: string | null, ctp2: string | null) {
+  // As equipes de outros dias com este personagem mudam de CTP sem mudar a data de edição.
+  await markMetaChanged(tx, await placesOfMembers(tx, { ctpSlot: { in: [1, 2] }, uniform: { agentId } }));
   await tx.agent.update({ where: { id: agentId }, data: { metaCtp1Id: ctp1, metaCtp2Id: ctp2 } });
   await tx.metaTeamMember.updateMany({ where: { ctpSlot: 1, uniform: { agentId } }, data: { ctpId: slotCtpId(ctp1, ctp2, 1) } });
   await tx.metaTeamMember.updateMany({ where: { ctpSlot: 2, uniform: { agentId } }, data: { ctpId: slotCtpId(ctp1, ctp2, 2) } });
@@ -133,9 +136,13 @@ export async function reorderMetaTeams(ids: string[]): Promise<void> {
 }
 
 export async function deleteMetaTeam(id: string) {
-  const team = await prisma.metaTeam.findUnique({ where: { id }, select: { scope: true, battleDayId: true } });
+  const team = await prisma.metaTeam.findUnique({
+    where: { id },
+    select: { scope: true, battleDayId: true, battleDay: { select: { mode: true, number: true } } },
+  });
   const { count } = await prisma.metaTeam.deleteMany({ where: { id } });
   if (count === 0 || !team) throw new HttpError(404, "NOT_FOUND", "Equipe não encontrada");
+  await markMetaChanged(prisma, [placeOf(team)]);
   await mirrorFreePlace(team);
 }
 

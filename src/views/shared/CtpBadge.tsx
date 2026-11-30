@@ -1,10 +1,10 @@
 import type * as React from "react";
-import { useTranslation } from "next-i18next/pages";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ctpColor } from "@/models/domain/ctpColors";
 import type { Ctp } from "@/models/domain/types";
+import { useCtpNames } from "@/viewmodels/useCtpNames";
 import { CtpQualityFx } from "./CtpQualityFx";
 
 /** Ícone compacto de CTP com tooltip. O anel tem a cor exata do CTP (tipo × qualidade). */
@@ -17,10 +17,10 @@ export function CtpBadge({
   size?: "xs" | "sm" | "md" | "lg";
   className?: string;
 }) {
-  const { t } = useTranslation("common");
+  const { ctpTypeName, ctpName } = useCtpNames();
   if (!ctp) return null;
-  const name = t(`ctp.${ctp.type}`);
-  const label = `${name} · ${t(`quality.${ctp.quality}`)}`;
+  const name = ctpTypeName(ctp);
+  const label = ctpName(ctp);
   const dim = { xs: "size-5", sm: "size-6", md: "size-8", lg: "size-9" }[size];
   return (
     <Tooltip>

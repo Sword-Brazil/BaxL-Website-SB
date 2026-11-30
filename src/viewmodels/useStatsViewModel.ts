@@ -10,6 +10,7 @@ import { agentRepetition, ctpsOfUses, ctpUsage, myAgentRepetition, myTeamComposi
 import { renderStatsHtml } from "@/models/rules/statsExport";
 import { useSelectionsStore } from "./stores/selectionsStore";
 import { useCatalogViewModel } from "./useCatalogViewModel";
+import { useCtpNames } from "./useCtpNames";
 
 const TOP = 15;
 
@@ -22,6 +23,7 @@ export type RepetitionSource = "META" | "MINE";
  */
 export function useStatsViewModel() {
   const { t } = useTranslation(["stats", "cycle", "common"]);
+  const names = useCtpNames();
   const { locale } = useRouter();
   const cycle = useQuery({ queryKey: ["cycle"], queryFn: getCycle });
   const catalog = useCatalogViewModel();
@@ -70,9 +72,10 @@ export function useStatsViewModel() {
         ),
         (id) => catalog.ctpById(id),
         (agentId) => catalog.agents.find((a) => a.id === agentId)?.name,
+        catalog.ctpTypes.filter((type) => type.active).map((type) => type.code),
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [doc.equipment, available, catalog.agents, catalog.ctps],
+    [doc.equipment, available, catalog.agents, catalog.ctps, catalog.ctpTypes],
   );
 
   const ownedAgents = available.size;
@@ -86,7 +89,7 @@ export function useStatsViewModel() {
   };
   const ctpLabel = (ctpId: string | null) => {
     const ctp = catalog.ctpById(ctpId);
-    return ctp ? `${t(`common:ctp.${ctp.type}`)} · ${t(`common:quality.${ctp.quality}`)}` : null;
+    return ctp ? names.ctpName(ctp) : null;
   };
   const absolute = (path: string | null) => (path ? new URL(path, window.location.origin).toString() : null);
 
