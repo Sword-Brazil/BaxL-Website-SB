@@ -1,0 +1,40 @@
+{
+  "title": "Sites da aliança",
+  "subtitle": "Outras ferramentas feitas pela Sword Brasil para o Marvel Future Fight. Cada uma abre numa nova aba.",
+  "open": "Abrir site",
+  "openLabel": "Abrir {{name}} (nova aba)",
+  "note": "Esses sites são projetos separados, com contas e dados próprios: o que você salva aqui não aparece lá.",
+  "artifacts": {
+    "name": "Organização de artefatos",
+    "eyebrow": "MFF",
+    "logo": "Catálogo de Artefatos",
+    "description": "Catálogo dos artefatos do jogo com busca, filtros, favoritos e recomendações de em quem usar cada um.",
+    "features": [
+      "Catálogo completo",
+      "Busca e filtros",
+      "Favoritos",
+      "Recomendações"
+    ]
+  },
+  "cards": {
+    "name": "Simulador de cartas",
+    "eyebrow": "Simulator",
+    "logo": "MFF Decks",
+    "description": "Monte e simule decks de Cartas Comic, compare os bônus e veja os decks recomendados do meta.",
+    "features": [
+      "Meus decks",
+      "Simulações",
+      "Decks recomendados",
+      "Craft e reroll"
+    ]
+  },
+  "scores": {
+    "name": "Pontuações por aliança",
+    "description": "Tabelas com as pontuações dos membros das alianças Sword: ranking, pódio e histórico de cada jogador.",
+    "features": [
+      "Ranking por aliança",
+      "Pódio",
+      "Histórico de pontuações"
+    ]
+  }
+}

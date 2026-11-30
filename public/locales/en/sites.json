@@ -1,0 +1,40 @@
+{
+  "title": "Alliance sites",
+  "subtitle": "Other Marvel Future Fight tools made by Sword Brasil. Each one opens in a new tab.",
+  "open": "Open site",
+  "openLabel": "Open {{name}} (new tab)",
+  "note": "These sites are separate projects with their own accounts and data: what you save here doesn't show up there.",
+  "artifacts": {
+    "name": "Artifact organizer",
+    "eyebrow": "MFF",
+    "logo": "Artifacts Catalog",
+    "description": "Catalog of the game's artifacts with search, filters, favorites and recommendations on who should use each one.",
+    "features": [
+      "Full catalog",
+      "Search and filters",
+      "Favorites",
+      "Recommendations"
+    ]
+  },
+  "cards": {
+    "name": "Card simulator",
+    "eyebrow": "Simulator",
+    "logo": "MFF Decks",
+    "description": "Build and simulate Comic Card decks, compare bonuses and see the recommended meta decks.",
+    "features": [
+      "My decks",
+      "Simulations",
+      "Recommended decks",
+      "Craft and reroll"
+    ]
+  },
+  "scores": {
+    "name": "Scores by alliance",
+    "description": "Tables with the scores of the Sword alliances' members: ranking, podium and each player's history.",
+    "features": [
+      "Ranking by alliance",
+      "Podium",
+      "Score history"
+    ]
+  }
+}
