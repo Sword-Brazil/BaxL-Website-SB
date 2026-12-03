@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useRouter } from "next/router";
 import { useTranslation } from "next-i18next/pages";
 import { CalendarDaysIcon, ChevronLeftIcon, ChevronRightIcon, ClipboardCopyIcon, CrownIcon, FlameIcon, InfinityIcon, PencilIcon, PlayIcon, RotateCwIcon, SnowflakeIcon, SparklesIcon, SwordsIcon } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -560,6 +559,11 @@ function ModeToggle({ modes, value, onChange }: { modes: Mode[]; value: Mode; on
   );
 }
 
+function subscribeHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+
 /** BA › Hoje: um dia por vez. No celular, o seletor de dia no topo e um modo por vez; no PC, os dois lado a lado e o calendário ao lado. */
 export function TodayView() {
   const { t } = useTranslation(["cycle", "common"]);
@@ -568,9 +572,10 @@ export function TodayView() {
   const [picked, setPicked] = useState<number | null>(null);
   const [mode, setMode] = useState<Mode>("BAX");
 
-  // Link antigo (/#dia-N) abre o dia N. O asPath só traz a âncora depois da hidratação.
-  const { asPath } = useRouter();
-  const hashDay = /#dia-(\d{1,2})$/.exec(asPath)?.[1];
+  // Link antigo (/#dia-N) abre o dia N. A âncora só existe no navegador: no servidor (e na
+  // hidratação) vale "", senão o texto do dia diverge e o React refaz a tela.
+  const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
+  const hashDay = /^#dia-(\d{1,2})$/.exec(hash)?.[1];
   const selected = picked ?? (hashDay ? Number(hashDay) : null) ?? vm.currentDay ?? 1;
   const day = useMemo(() => vm.allDays.find((d) => d.number === selected) ?? null, [vm.allDays, selected]);
   const modes = day ? modesOf(day) : [];
@@ -610,7 +615,8 @@ export function TodayView() {
                   {t("cycle:todayView.rosterHint")}
                 </p>
               )}
-              <div className={cn("grid gap-4", modes.length > 1 && "lg:grid-cols-2")}>
+              {/* Um modo só (BAI): no tamanho de um card de BAX/BAL, centralizado (na largura toda, os retratos ficavam enormes). */}
+              <div className={cn("grid gap-4", modes.length > 1 ? "lg:grid-cols-2" : "w-full lg:mx-auto lg:max-w-[540px]")}>
                 {modes.map((m) => (
                   // No celular, trocar de modo remonta o card (a key muda) e a sequência de entrada roda de novo.
                   <div key={`${m}-${m === shownMode}`} className={cn("min-w-0", m !== shownMode && "hidden lg:block")}>
