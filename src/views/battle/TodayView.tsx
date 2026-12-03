@@ -389,7 +389,7 @@ function DayBar({ vm, selected, onSelect }: { vm: Vm; selected: number; onSelect
     stripRef.current?.querySelector<HTMLElement>('[aria-current="date"]')?.scrollIntoView({ inline: "center", block: "nearest" });
   }, [selected]);
   return (
-    <div className="fixed inset-x-0 bottom-[calc(var(--tabbar)+env(safe-area-inset-bottom))] z-30 border-t border-border bg-background/85 px-4 pt-2 pb-2.5 backdrop-blur-[20px] backdrop-saturate-150 lg:hidden">
+    <div className="fixed inset-x-0 bottom-[calc(var(--tabbar)+var(--tabbar-rise)+env(safe-area-inset-bottom))] z-30 border-t border-border bg-background/85 px-4 pt-2 pb-2.5 backdrop-blur-[20px] backdrop-saturate-150 lg:hidden">
       <div className="mb-2 flex items-center justify-between gap-2 text-sm">
         <span>
           <b className="text-energy">{isToday ? t("cycle:today") : t("cycle:todayView.dayLabel", { n: selected })}</b>

@@ -345,6 +345,8 @@
 :root {
   /* Altura do menu de baixo do celular (design system v2). */
   --tabbar: 62px;
+  /* Quanto o círculo da aba ativa sobe acima da barra (CurvedTabBar). */
+  --tabbar-rise: 22px;
   --scrollbar-size: 6px;
   --scrollbar-slim: 4px;
   --scrollbar-thumb: color-mix(in oklch, var(--energy) 45%, transparent);

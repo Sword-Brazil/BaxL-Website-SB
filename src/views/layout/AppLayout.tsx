@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useTranslation } from "next-i18next/pages";
 import { useTheme } from "next-themes";
-import { BarChart3Icon, BellIcon, CircleHelpIcon, CloudCheckIcon, HammerIcon, LanguagesIcon, LayoutGridIcon, LogInIcon, LogOutIcon, MenuIcon, MoonIcon, NotebookPenIcon, RotateCwIcon, ShieldIcon, SunIcon, SwordsIcon, UserRoundIcon, UsersRoundIcon, type LucideIcon } from "lucide-react";
+import { BarChart3Icon, BellIcon, CircleHelpIcon, CloudCheckIcon, HammerIcon, LanguagesIcon, LayoutGridIcon, LogInIcon, LogOutIcon, MoonIcon, NotebookPenIcon, RotateCwIcon, ShieldIcon, SunIcon, SwordsIcon, UserRoundIcon, UsersRoundIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -27,6 +27,7 @@ import { useCriticalErrorStore } from "@/viewmodels/stores/criticalErrorStore";
 import { useAuthViewModel } from "@/viewmodels/useAuthViewModel";
 import { MaintenanceScreen } from "@/views/status/MaintenanceScreen";
 import { BrandMark } from "./BrandMark";
+import { CurvedTabBar } from "./CurvedTabBar";
 import { CriticalErrorBanner } from "./CriticalErrorBanner";
 import { FontSizeMenu } from "./FontSizeMenu";
 import { SecurityNotices } from "./SecurityNotices";
@@ -94,32 +95,6 @@ function isActive(pathname: string, href: string) {
 /** Item do menu principal ativo: a BA vale para as quatro abas dela. */
 const isNavActive = (pathname: string, href: string) => (href === "/" ? isBaPath(pathname) : isActive(pathname, href));
 
-/** Menu de baixo do celular (abaixo de 900px): BA, Elenco, Rotações e "Mais" (abre o painel com o resto). */
-function BottomBar({ pathname, onMore }: { pathname: string; onMore: () => void }) {
-  const { t } = useTranslation("common");
-  const item = "relative flex flex-col items-center justify-center gap-1 text-[0.7rem] font-semibold outline-none focus-visible:bg-accent";
-  return (
-    <nav
-      aria-label={t("nav.menu")}
-      className="fixed inset-x-0 bottom-0 z-40 grid h-[calc(var(--tabbar)+env(safe-area-inset-bottom))] grid-cols-4 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-[20px] backdrop-saturate-150 min-[900px]:hidden"
-    >
-      {NAV.map(({ href, short, icon: Icon }) => {
-        const on = isNavActive(pathname, href);
-        return (
-          <Link key={href} href={href} aria-current={on ? "page" : undefined} className={cn(item, on ? "text-foreground" : "text-muted-foreground")}>
-            {on && <span aria-hidden className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-energy" />}
-            <Icon className={cn("size-6", on && "text-energy")} aria-hidden />
-            {t(`nav.${short}`)}
-          </Link>
-        );
-      })}
-      <button type="button" onClick={onMore} className={cn(item, "text-muted-foreground")}>
-        <MenuIcon className="size-6" aria-hidden />
-        {t("nav.more")}
-      </button>
-    </nav>
-  );
-}
 
 function LanguageMenu({ className }: { className?: string }) {
   const { t } = useTranslation("common");
@@ -278,7 +253,7 @@ export function AppLayout({ title, children, wide = false }: { title?: string; c
         <meta property="og:image" content="/brand/og-logo.jpg" />
       </Head>
       {/* Com o menu de baixo (celular, logado), a página reserva o espaço dele no fim. */}
-      <div className={cn("flex min-h-dvh flex-col", isLoggedIn && "pb-[calc(var(--tabbar)+env(safe-area-inset-bottom))] min-[900px]:pb-0")}>
+      <div className={cn("flex min-h-dvh flex-col", isLoggedIn && "pb-[calc(var(--tabbar)+var(--tabbar-rise)+env(safe-area-inset-bottom))] min-[900px]:pb-0")}>
         {/* Topo do v2: translúcido com desfoque e uma linha em gradiente que acende no meio. */}
         <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-[14px] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-linear-to-r after:from-transparent after:via-energy/45 after:to-transparent">
           <div className={cn("mx-auto flex h-16 items-center gap-3 px-4", wide ? "max-w-7xl" : "max-w-6xl")}>
@@ -357,7 +332,11 @@ export function AppLayout({ title, children, wide = false }: { title?: string; c
         <SelectionsSyncDialog />
         {isLoggedIn && (
           <>
-            <BottomBar pathname={pathname} onMore={() => setMenuOpen(true)} />
+            <CurvedTabBar
+              tabs={NAV.map(({ href, short, icon }) => ({ href, label: t(`nav.${short}`), icon }))}
+              activeIndex={NAV.findIndex(({ href }) => isNavActive(pathname, href))}
+              onMore={() => setMenuOpen(true)}
+            />
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               {/* Desliza inteiro da esquerda ao abrir e volta para a esquerda ao fechar. */}
               <SheetContent
