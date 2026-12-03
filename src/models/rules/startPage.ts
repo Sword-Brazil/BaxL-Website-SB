@@ -1,8 +1,8 @@
 /**
- * Página inicial escolhida pela pessoa (neste aparelho): o site abre nela em vez de "Hoje".
+ * Página inicial escolhida pela pessoa (neste aparelho): BA nova ("Hoje") ou BA clássica (28 dias).
  * Vale só ao abrir o site (nova aba, favorito, ícone do app); navegar para "Hoje" depois continua normal.
  */
-export const START_PAGES = ["/", "/ciclo", "/rotacoes", "/minhas-pontuacoes", "/estatisticas"] as const;
+export const START_PAGES = ["/", "/ciclo"] as const;
 export type StartPage = (typeof START_PAGES)[number];
 
 export const START_PAGE_KEY = "mff-start-page";

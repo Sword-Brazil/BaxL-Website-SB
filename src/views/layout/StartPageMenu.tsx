@@ -7,9 +7,6 @@ import { START_PAGES, isStartPage, readStartPage, saveStartPage, type StartPage 
 const KEYS: Record<StartPage, string> = {
   "/": "today",
   "/ciclo": "cycle",
-  "/rotacoes": "rotations",
-  "/minhas-pontuacoes": "scores",
-  "/estatisticas": "stats",
 };
 
 /** Item do menu da conta: escolhe a página em que o site abre (salva neste aparelho). */

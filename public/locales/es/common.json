@@ -416,10 +416,7 @@
     "hint": "Dónde abre el sitio en este dispositivo",
     "options": {
       "today": "Hoy (BA nueva)",
-      "cycle": "28 días (BA clásica)",
-      "rotations": "Rotaciones",
-      "scores": "Mis puntuaciones",
-      "stats": "Estadísticas"
+      "cycle": "28 días (BA clásica)"
     }
   }
 }

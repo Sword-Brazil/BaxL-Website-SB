@@ -4,14 +4,15 @@ import { START_PAGE_KEY, START_PAGE_SCRIPT, START_PAGE_SESSION_KEY, startRedirec
 describe("startRedirect", () => {
   it("leva a raiz para a página escolhida, mantendo o idioma", () => {
     expect(startRedirect("/", "", "", "/ciclo")).toBe("/ciclo");
-    expect(startRedirect("/en", "", "", "/rotacoes")).toBe("/en/rotacoes");
-    expect(startRedirect("/es/", "", "", "/estatisticas")).toBe("/es/estatisticas");
+    expect(startRedirect("/en", "", "", "/ciclo")).toBe("/en/ciclo");
+    expect(startRedirect("/es/", "", "", "/ciclo")).toBe("/es/ciclo");
   });
 
   it("não redireciona sem escolha, com Hoje, valor inválido, outra página ou link com parâmetros", () => {
     expect(startRedirect("/", "", "", null)).toBeNull();
     expect(startRedirect("/", "", "", "/")).toBeNull();
     expect(startRedirect("/", "", "", "/admin")).toBeNull();
+    expect(startRedirect("/", "", "", "/rotacoes")).toBeNull();
     expect(startRedirect("/rotacoes", "", "", "/ciclo")).toBeNull();
     expect(startRedirect("/", "", "#dia-5", "/ciclo")).toBeNull();
     expect(startRedirect("/", "?x=1", "", "/ciclo")).toBeNull();
@@ -35,15 +36,17 @@ function runScript(pathname: string, stored: string | null, session: Record<stri
 describe("START_PAGE_SCRIPT", () => {
   it("redireciona só na primeira página aberta da aba", () => {
     const session: Record<string, string> = {};
-    expect(runScript("/", "/minhas-pontuacoes", session)).toBe("/minhas-pontuacoes");
+    expect(runScript("/", "/ciclo", session)).toBe("/ciclo");
     expect(session[START_PAGE_SESSION_KEY]).toBe("1");
-    expect(runScript("/", "/minhas-pontuacoes", session)).toBeNull();
+    expect(runScript("/", "/ciclo", session)).toBeNull();
   });
 
   it("respeita idioma, link de dia e a escolha Hoje", () => {
     expect(runScript("/en", "/ciclo")).toBe("/en/ciclo");
     expect(runScript("/", "/ciclo", {}, "#dia-3")).toBeNull();
     expect(runScript("/", null)).toBeNull();
-    expect(runScript("/ciclo", "/rotacoes")).toBeNull();
+    expect(runScript("/ciclo", "/ciclo")).toBeNull();
+    // Escolha antiga que deixou de existir: fica em Hoje.
+    expect(runScript("/", "/estatisticas")).toBeNull();
   });
 });
