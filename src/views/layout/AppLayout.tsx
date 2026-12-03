@@ -31,6 +31,7 @@ import { BrandMark } from "./BrandMark";
 import { CurvedTabBar } from "./CurvedTabBar";
 import { FADE_UP_EASE } from "@/views/shared/FadeUp";
 import { CriticalErrorBanner } from "./CriticalErrorBanner";
+import { StartPageMenu } from "./StartPageMenu";
 import { FontSizeMenu } from "./FontSizeMenu";
 import { SecurityNotices } from "./SecurityNotices";
 import { NicknameMenu } from "./NicknameMenu";
@@ -180,6 +181,8 @@ function AccountMenu() {
             {t("nav.synced")}
           </span>
         </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <StartPageMenu />
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href="/sobre">

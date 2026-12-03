@@ -410,5 +410,16 @@
       "scores": "Points",
       "stats": "Statistics"
     }
+  },
+  "startPage": {
+    "label": "Start page",
+    "hint": "Where the site opens on this device",
+    "options": {
+      "today": "Today (new AB)",
+      "cycle": "28 days (classic AB)",
+      "rotations": "Rotations",
+      "scores": "My scores",
+      "stats": "Statistics"
+    }
   }
 }
