@@ -13,7 +13,7 @@ import { AnnotatedShot, publicShots, type GuideShotId, type ShotSet } from "./An
 /** Seções públicas do guia, na ordem da página: o print, a tela que ele mostra e quantos itens tem. */
 const SECTIONS: { id: GuideShotId; href: string; markers: number; tips: number; wide?: boolean }[] = [
   { id: "header", href: "/", markers: 8, tips: 3, wide: true },
-  { id: "cycle", href: "/", markers: 6, tips: 3 },
+  { id: "cycle", href: "/ciclo", markers: 6, tips: 3 },
   { id: "day", href: "/", markers: 7, tips: 3 },
   { id: "team", href: "/", markers: 9, tips: 3 },
   { id: "roster", href: "/meu-elenco", markers: 8, tips: 2 },

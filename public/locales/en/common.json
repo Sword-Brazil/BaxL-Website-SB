@@ -18,7 +18,10 @@
     "scores": "Scores",
     "about": "About the site",
     "notifications": "Notifications",
-    "sites": "Alliance sites"
+    "sites": "Alliance sites",
+    "ba": "AB",
+    "rosterShort": "Roster",
+    "more": "More"
   },
   "modes": {
     "BAX": "Alliance Battle Extreme",
@@ -399,5 +402,13 @@
   "strikerPalette": {
     "search": "Search Striker",
     "none": "No Striker found"
+  },
+  "ba": {
+    "tabs": {
+      "today": "Today",
+      "cycle": "28 days",
+      "scores": "Points",
+      "stats": "Statistics"
+    }
   }
 }

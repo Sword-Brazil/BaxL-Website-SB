@@ -61,5 +61,49 @@
     "mine": "Solo mis equipos",
     "subtitleMine": "Mis equipos por día · {{week}} · Sword Brasil",
     "noMine": "Sin equipo armado"
+  },
+  "todayView": {
+    "pick": "Elegir",
+    "damage": "Daño",
+    "defaultUniform": "Traje estándar",
+    "needs": "Requiere",
+    "effect": "Efecto",
+    "noRestriction": "Sin restricción",
+    "allReleased": "Todos liberados",
+    "recommended": "Recomendado",
+    "option": "Opción {{n}}",
+    "mine": "Mío",
+    "mineDone": "Mío ✓",
+    "seeRotation": "Ver rotación de {{name}}",
+    "rotation": "Rotación {{name}}",
+    "buildMine": "Armar el mío",
+    "editMine": "Editar el mío",
+    "rosterLink": "Marca tu plantel",
+    "rosterHint": "para ver lo que puedes armar.",
+    "dayLabel": "Día {{n}}",
+    "backToday": "Volver a hoy",
+    "turnsIn": "Cambia en",
+    "dayOf": "Día {{day}} de 28 · Semana {{week}}",
+    "rotationsOfDay": "Rotaciones del día",
+    "fullCycle": "Ver los 28 días",
+    "teams": "Equipos {{mode}}",
+    "modeLabel": "Modo",
+    "todayShort": "hoy",
+    "missing": "Falta {{names}}",
+    "haveAll": "Tienes los tres",
+    "modeShort": {
+      "BAX": "Batalla Extrema",
+      "BAL": "Batalla Leyenda",
+      "BAI": "Batalla Infinita"
+    },
+    "weekdayFull": {
+      "QUI": "jueves",
+      "SEX": "viernes",
+      "SÁB": "sábado",
+      "DOM": "domingo",
+      "SEG": "lunes",
+      "TER": "martes",
+      "QUA": "miércoles"
+    }
   }
 }

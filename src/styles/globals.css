@@ -343,6 +343,8 @@
  * navegador: no Chrome, scrollbar-width/color desligam o ::-webkit-scrollbar.
  */
 :root {
+  /* Altura do menu de baixo do celular (design system v2). */
+  --tabbar: 62px;
   --scrollbar-size: 6px;
   --scrollbar-slim: 4px;
   --scrollbar-thumb: color-mix(in oklch, var(--energy) 45%, transparent);

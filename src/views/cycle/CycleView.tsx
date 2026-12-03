@@ -266,7 +266,7 @@ function DayRow({ day, vm, updated }: { day: CycleDay; vm: Vm; updated: Readonly
   );
 }
 
-function BuilderDialog({ vm }: { vm: Vm }) {
+export function BuilderDialog({ vm }: { vm: Vm }) {
   const { t } = useTranslation(["cycle", "days"]);
   const b = vm.builder;
   const day = b ? vm.allDays.find((d) => d.number === b.day) : null;

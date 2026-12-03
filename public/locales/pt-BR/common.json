@@ -18,7 +18,10 @@
     "scores": "Pontuações",
     "about": "Sobre o site",
     "notifications": "Notificações",
-    "sites": "Sites da aliança"
+    "sites": "Sites da aliança",
+    "ba": "BA",
+    "rosterShort": "Elenco",
+    "more": "Mais"
   },
   "modes": {
     "BAX": "Batalha de Aliança Extrema",
@@ -399,5 +402,13 @@
   "strikerPalette": {
     "search": "Buscar Striker",
     "none": "Nenhum Striker encontrado"
+  },
+  "ba": {
+    "tabs": {
+      "today": "Hoje",
+      "cycle": "28 dias",
+      "scores": "Pontos",
+      "stats": "Estatísticas"
+    }
   }
 }
