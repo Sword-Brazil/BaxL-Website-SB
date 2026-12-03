@@ -132,7 +132,7 @@ function ModeHeader({ mode, updated }: { mode: Mode; updated: boolean }) {
       {updated && (
         <Badge className={cn("ml-auto animate-pulse ring-1 ring-inset", look.chip)}>
           <SparklesIcon />
-          {t("metaUpdatedShort")}
+          {t("metaUpdated")}
         </Badge>
       )}
     </div>
