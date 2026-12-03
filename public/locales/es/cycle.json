@@ -104,6 +104,8 @@
       "SEG": "lunes",
       "TER": "martes",
       "QUA": "miércoles"
-    }
+    },
+    "prevDay": "Día anterior",
+    "nextDay": "Día siguiente"
   }
 }

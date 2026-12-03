@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useTranslation } from "next-i18next/pages";
-import { CalendarDaysIcon, ClipboardCopyIcon, CrownIcon, FlameIcon, InfinityIcon, PencilIcon, PlayIcon, RotateCwIcon, SnowflakeIcon, SparklesIcon, SwordsIcon } from "lucide-react";
+import { CalendarDaysIcon, ChevronLeftIcon, ChevronRightIcon, ClipboardCopyIcon, CrownIcon, FlameIcon, InfinityIcon, PencilIcon, PlayIcon, RotateCwIcon, SnowflakeIcon, SparklesIcon, SwordsIcon } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -427,61 +428,98 @@ function CalendarPanel({ vm, selected, onSelect }: { vm: Vm; selected: number; o
   );
 }
 
-/** Faixa dos dias presa embaixo no celular (acima do menu de baixo). */
-function DayBar({ vm, selected, onSelect }: { vm: Vm; selected: number; onSelect: (n: number) => void }) {
+/**
+ * Seleção do dia no celular, dentro da tela (não fica presa embaixo): setas para o dia anterior e o
+ * próximo, a linha "Hoje · quarta · vira em…" e uma faixa leve com os 28 dias. O dia escolhido ganha
+ * uma pílula que desliza até ele; hoje e BAI têm pontinhos de cor.
+ */
+function DayPicker({ vm, selected, onSelect }: { vm: Vm; selected: number; onSelect: (n: number) => void }) {
   const { t } = useTranslation(["cycle", "common"]);
   const day = vm.allDays.find((d) => d.number === selected);
   const isToday = selected === vm.currentDay;
+  const total = vm.allDays.length;
   const stripRef = useRef<HTMLOListElement>(null);
+  // Centraliza o dia escolhido rolando só a faixa (scrollIntoView rolaria a página também).
   useEffect(() => {
-    stripRef.current?.querySelector<HTMLElement>('[aria-current="date"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+    const strip = stripRef.current;
+    const el = strip?.querySelector<HTMLElement>('[aria-current="date"]');
+    if (!strip || !el) return;
+    strip.scrollTo({ left: el.offsetLeft - strip.clientWidth / 2 + el.clientWidth / 2, behavior: "smooth" });
   }, [selected]);
+  const step = (delta: number) => onSelect(((selected - 1 + delta + total) % total) + 1);
+  const arrow = "flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground active:scale-95";
+
   return (
-    <div className="fixed inset-x-0 bottom-[calc(var(--tabbar)+var(--tabbar-rise)+env(safe-area-inset-bottom))] z-30 border-t border-border bg-background/85 px-4 pt-2 pb-2.5 backdrop-blur-[20px] backdrop-saturate-150 lg:hidden">
-      <div className="mb-2 flex items-center justify-between gap-2 text-sm">
-        <span>
-          <b className="text-energy">{isToday ? t("cycle:today") : t("cycle:todayView.dayLabel", { n: selected })}</b>
-          {day && <span className="text-muted-foreground"> · {t(`cycle:todayView.weekdayFull.${day.weekday}`)}</span>}
-        </span>
-        {isToday ? (
-          vm.timeToNextDay && <span className="text-muted-foreground">{t("cycle:todayView.turnsIn")} <b className="text-foreground">{vm.timeToNextDay}</b></span>
-        ) : (
-          vm.currentDay && (
-            <button type="button" className="font-semibold text-energy" onClick={() => onSelect(vm.currentDay!)}>
-              {t("cycle:todayView.backToday")}
-            </button>
-          )
-        )}
-      </div>
-      <div className="flex gap-2">
-        <Link
-          href="/ciclo"
-          aria-label={t("cycle:todayView.fullCycle")}
-          className="flex h-[52px] w-11 shrink-0 items-center justify-center rounded-md border border-border bg-card"
-        >
-          <CalendarDaysIcon className="size-5 text-muted-foreground" />
-        </Link>
-        <ol ref={stripRef} className="scrollbar-slim flex min-w-0 flex-1 gap-1.5 overflow-x-auto">
-          {vm.allDays.map((d) => (
-            <li key={d.number}>
-              <button
-                type="button"
-                onClick={() => onSelect(d.number)}
-                aria-current={d.number === selected ? "date" : undefined}
-                aria-label={`${t("common:day", { number: d.number })}${d.number === vm.currentDay ? ` · ${t("cycle:today")}` : ""}`}
-                className={cn(
-                  "flex h-[52px] w-11 flex-col items-center justify-center rounded-md border border-border bg-card leading-none transition-colors",
-                  d.isBai && "border-bai/40",
-                  d.number === selected && "border-energy bg-energy/20 text-energy",
-                )}
-              >
-                <span className="font-heading text-xl">{d.number}</span>
-                <span className="text-[0.65rem] text-muted-foreground lowercase">
-                  {d.number === vm.currentDay ? t("cycle:todayView.todayShort") : d.isBai ? "BAI" : t(`common:weekdays.${d.weekday}`)}
-                </span>
+    <div className="flex flex-col gap-2 lg:hidden">
+      <div className="flex items-center gap-1">
+        <button type="button" className={arrow} onClick={() => step(-1)} aria-label={t("cycle:todayView.prevDay")}>
+          <ChevronLeftIcon className="size-5" />
+        </button>
+        <div className="min-w-0 flex-1 text-center leading-tight">
+          <p className="truncate text-sm">
+            <b className="font-heading text-lg">{isToday ? t("cycle:today") : t("cycle:todayView.dayLabel", { n: selected })}</b>
+            {day && <span className="text-muted-foreground"> · {t(`cycle:todayView.weekdayFull.${day.weekday}`)}</span>}
+          </p>
+          {isToday ? (
+            vm.timeToNextDay && (
+              <p className="text-xs text-muted-foreground">
+                {t("cycle:todayView.turnsIn")} <b className="font-semibold text-foreground">{vm.timeToNextDay}</b>
+              </p>
+            )
+          ) : (
+            vm.currentDay && (
+              <button type="button" className="text-xs font-semibold text-energy" onClick={() => onSelect(vm.currentDay!)}>
+                {t("cycle:todayView.backToday")}
               </button>
-            </li>
-          ))}
+            )
+          )}
+        </div>
+        <button type="button" className={arrow} onClick={() => step(1)} aria-label={t("cycle:todayView.nextDay")}>
+          <ChevronRightIcon className="size-5" />
+        </button>
+      </div>
+
+      <div className="flex items-center gap-1">
+        <Link href="/ciclo" aria-label={t("cycle:todayView.fullCycle")} className={arrow}>
+          <CalendarDaysIcon className="size-[18px]" />
+        </Link>
+        <ol
+          ref={stripRef}
+          aria-label={t("cycle:cycleDays")}
+          className="flex min-w-0 flex-1 snap-x gap-0.5 overflow-x-auto [scrollbar-width:none] [mask-image:linear-gradient(90deg,transparent,#000_20px,#000_calc(100%-20px),transparent)] [&::-webkit-scrollbar]:hidden"
+        >
+          {vm.allDays.map((d) => {
+            const on = d.number === selected;
+            const today = d.number === vm.currentDay;
+            return (
+              <li key={d.number} className="snap-center">
+                <button
+                  type="button"
+                  onClick={() => onSelect(d.number)}
+                  aria-current={on ? "date" : undefined}
+                  aria-label={`${t("common:day", { number: d.number })}${today ? ` · ${t("cycle:today")}` : ""}${d.isBai ? " · BAI" : ""}`}
+                  className="relative flex h-12 w-10 flex-col items-center justify-center rounded-md leading-none"
+                >
+                  {/* Pílula do dia escolhido: desliza de um dia para o outro. */}
+                  {on && (
+                    <motion.span
+                      layoutId="day-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-md bg-foreground"
+                    />
+                  )}
+                  <span className={cn("relative font-heading text-lg", on ? "text-background" : today ? "text-energy" : "text-foreground/85")}>{d.number}</span>
+                  <span className={cn("relative text-[0.6rem] lowercase", on ? "text-background/70" : "text-muted-foreground")}>
+                    {today ? t("cycle:todayView.todayShort") : t(`common:weekdays.${d.weekday}`)}
+                  </span>
+                  {/* Pontinho: hoje (azul) ou BAI (rosa), fora da pílula. */}
+                  {(today || d.isBai) && !on && (
+                    <span aria-hidden className={cn("absolute bottom-0.5 size-1 rounded-full", today ? "bg-energy" : "bg-bai")} />
+                  )}
+                </button>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </div>
@@ -521,7 +559,7 @@ function ModeToggle({ modes, value, onChange }: { modes: Mode[]; value: Mode; on
   );
 }
 
-/** BA › Hoje: um dia por vez. No celular, um modo por vez e os dias presos embaixo; no PC, os dois lado a lado e o calendário ao lado. */
+/** BA › Hoje: um dia por vez. No celular, o seletor de dia no topo e um modo por vez; no PC, os dois lado a lado e o calendário ao lado. */
 export function TodayView() {
   const { t } = useTranslation(["cycle", "common"]);
   const vm = useCycleViewModel();
@@ -561,6 +599,7 @@ export function TodayView() {
           <div className="grid items-start gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
             <CalendarPanel vm={vm} selected={selected} onSelect={setPicked} />
             <div className="flex min-w-0 flex-col gap-4">
+              <DayPicker vm={vm} selected={selected} onSelect={setPicked} />
               {modes.length > 1 && <ModeToggle modes={modes} value={shownMode} onChange={setMode} />}
               {!vm.hasRoster && (
                 <p className="text-center text-sm text-muted-foreground">
@@ -588,9 +627,6 @@ export function TodayView() {
           </div>
         )}
       </QueryState>
-      {vm.allDays.length > 0 && <DayBar vm={vm} selected={selected} onSelect={setPicked} />}
-      {/* Espaço para a faixa dos dias presa embaixo (celular). */}
-      <div aria-hidden className="h-24 lg:hidden" />
       <BuilderDialog vm={vm} />
     </div>
   );
