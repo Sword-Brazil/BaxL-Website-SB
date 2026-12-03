@@ -479,7 +479,11 @@
       radial-gradient(40% 32% at 92% 20%, color-mix(in srgb, #3d7bff 12%, transparent), transparent 70%),
       radial-gradient(46% 38% at 70% 78%, color-mix(in srgb, #2f6bff 9%, transparent), transparent 70%),
       radial-gradient(42% 36% at 6% 92%, color-mix(in srgb, var(--mode-bax) 7%, transparent), transparent 70%),
+      /* Arte da atualização atual do jogo, bem fraca: um véu da cor do fundo por cima (pacote v2). */
+      linear-gradient(color-mix(in srgb, var(--bg-page) 93%, transparent), color-mix(in srgb, var(--bg-page) 96%, transparent)),
+      url("/assets/art/keyart-12.4.webp") center top / auto 170% no-repeat,
       var(--bg-page);
+    filter: blur(5px);
   }
   /* Foco visível do pacote: contorno de 2px na cor de acento. */
   :focus-visible {

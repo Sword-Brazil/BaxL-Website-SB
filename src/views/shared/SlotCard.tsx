@@ -35,7 +35,7 @@ function PositionBar({ label, leader }: { label: string; leader?: boolean }) {
 
 const cardClass = (leader?: boolean) =>
   cn(
-    "group/slot relative flex w-full min-w-0 flex-col overflow-hidden rounded-md border text-center shadow-[var(--glass-hi),var(--shadow-card)] transition-transform duration-200 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2",
+    "group/slot relative flex w-full min-w-0 flex-col overflow-hidden rounded-md border text-center shadow-[var(--glass-hi),var(--shadow-card)] transition-transform duration-200",
     leader
       ? "border-gold bg-card shadow-[0_0_0_1px_var(--gold),0_10px_26px_-12px_color-mix(in_srgb,var(--gold)_60%,transparent),var(--glass-hi)]"
       : "border-border bg-card",

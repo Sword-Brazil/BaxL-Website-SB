@@ -20,17 +20,36 @@ import { BuilderDialog } from "@/views/cycle/CycleView";
 import { BossEffectBadge } from "@/views/shared/BossEffect";
 import { QueryState } from "@/views/shared/QueryState";
 import { RestrictionBadges } from "@/views/shared/RestrictionBadges";
+import { FadeUp, FadeUpItem } from "@/views/shared/FadeUp";
 import { SlotCard } from "@/views/shared/SlotCard";
 import { DuoBadge, rotationHref, type StripMember } from "@/views/shared/TeamStrip";
 
 type Vm = CycleViewModel;
 
-/** Visual de cada modo no v2: gradiente da faixa/botão e ícone (BAX gelo, BAL fogo, BAI infinito). */
-const MODE_LOOK: Record<Mode, { icon: LucideIcon; gradient: string; text: string; dot: string }> = {
-  BAX: { icon: SnowflakeIcon, gradient: "from-[#2f7bff] to-[#1d4fa8]", text: "text-bax", dot: "bg-bax" },
-  BAL: { icon: FlameIcon, gradient: "from-[#ff4d2e] to-[#a8301d]", text: "text-bal", dot: "bg-bal" },
-  BAI: { icon: InfinityIcon, gradient: "from-[#b23cff] to-[#74279f]", text: "text-bai", dot: "bg-bai" },
+/**
+ * Visual de cada modo no v2: gradiente, ícone (BAX gelo, BAL fogo, BAI infinito) e a arte do chefe
+ * do modo (banners do Thanos Vibes, guardados em /assets/art) com o enquadramento do pacote.
+ */
+const MODE_LOOK: Record<Mode, { icon: LucideIcon; gradient: string; text: string; dot: string; banner: string; bannerPos: string }> = {
+  BAX: { icon: SnowflakeIcon, gradient: "from-[#2f7bff] to-[#1d4fa8]", text: "text-bax", dot: "bg-bax", banner: "/assets/art/banner-bax-frostbeast.webp", bannerPos: "50% 35%" },
+  BAL: { icon: FlameIcon, gradient: "from-[#ff4d2e] to-[#a8301d]", text: "text-bal", dot: "bg-bal", banner: "/assets/art/banner-bal-surtur.webp", bannerPos: "70% 30%" },
+  BAI: { icon: InfinityIcon, gradient: "from-[#b23cff] to-[#74279f]", text: "text-bai", dot: "bg-bai", banner: "/assets/art/banner-bai-abi.webp", bannerPos: "50% 45%" },
 };
+
+/** Arte do modo à direita, sumindo para a esquerda (máscara), atrás do texto. */
+function ModeBanner({ mode, from = "38%", muted = false }: { mode: Mode; from?: string; muted?: boolean }) {
+  const look = MODE_LOOK[mode];
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "pointer-events-none absolute inset-y-0 right-0 -z-10 bg-cover bg-no-repeat [mask-image:linear-gradient(90deg,transparent,#000_60%)] transition-[filter,opacity] duration-300",
+        muted && "opacity-25 grayscale dark:opacity-55 dark:brightness-75",
+      )}
+      style={{ left: from, backgroundImage: `url(${look.banner})`, backgroundPosition: look.bannerPos }}
+    />
+  );
+}
 
 const MINE = "mine" as const;
 type TeamTab = number | typeof MINE;
@@ -55,8 +74,7 @@ function ModeHeader({ mode, updated }: { mode: Mode; updated: boolean }) {
   const Icon = look.icon;
   return (
     <div className={cn("relative isolate flex min-h-[78px] items-center gap-3 overflow-hidden bg-linear-135 px-4 py-3 text-white", look.gradient)}>
-      {/* Brilho no canto, no lugar da arte do modo do protótipo (imagem externa, bloqueada pelo CSP). */}
-      <span aria-hidden className="absolute -top-10 -right-10 -z-10 size-40 rounded-full bg-[radial-gradient(circle,#ffffff38,transparent_70%)]" />
+      <ModeBanner mode={mode} />
       <Icon className="size-7 shrink-0 drop-shadow" aria-hidden />
       <span className="leading-none [text-shadow:0_1px_3px_#0006]">
         <span className="block font-heading text-[1.6rem]">{mode}</span>
@@ -73,7 +91,22 @@ function ModeHeader({ mode, updated }: { mode: Mode; updated: boolean }) {
 }
 
 /** Um modo do dia: restrições, a equipe escolhida (Recomendada, Opções, Minha) e as ações. */
-function ModeCard({ vm, day, mode, headerDesktopOnly, updated }: { vm: Vm; day: CycleDay; mode: Mode; headerDesktopOnly: boolean; updated: boolean }) {
+function ModeCard({
+  vm,
+  day,
+  mode,
+  headerDesktopOnly,
+  updated,
+  delay = 0,
+}: {
+  vm: Vm;
+  day: CycleDay;
+  mode: Mode;
+  headerDesktopOnly: boolean;
+  updated: boolean;
+  /** Atraso da sequência de entrada (o segundo modo começa um pouco depois do primeiro). */
+  delay?: number;
+}) {
   const { t } = useTranslation(["cycle", "common"]);
   const lang = useContentLang();
   const { isAdmin } = useAuthViewModel();
@@ -100,12 +133,12 @@ function ModeCard({ vm, day, mode, headerDesktopOnly, updated }: { vm: Vm; day: 
   return (
     <section aria-label={`${mode} · ${t(`cycle:todayView.modeShort.${mode}`)}`} className="glass flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card">
       {/* No celular com BAX e BAL, o seletor de modo já faz o papel do cabeçalho. */}
-      <div className={cn(headerDesktopOnly && "hidden lg:block")}>
+      <FadeUp order={0} delay={delay} className={cn(headerDesktopOnly && "hidden lg:block")}>
         <ModeHeader mode={mode} updated={updated} />
-      </div>
+      </FadeUp>
       <div className="flex flex-col gap-4 p-4">
-        {/* Precisa / Efeito / Dobradinha */}
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm">
+        {/* Precisa / Efeito / Dobradinha. Ao trocar de dia, cada bloco surge de baixo, em ordem. */}
+        <FadeUp order={1} delay={delay} className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm">
           {mode === "BAI" ? (
             <>
               <span className="text-muted-foreground">{t("cycle:todayView.allReleased")}</span>
@@ -130,15 +163,16 @@ function ModeCard({ vm, day, mode, headerDesktopOnly, updated }: { vm: Vm; day: 
             </>
           )}
           {team?.isDuo && <DuoBadge />}
-        </div>
+        </FadeUp>
 
         {/* A equipe: Esquerda · Líder (maior) · Direita */}
         <ul className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)] items-end gap-2">
-          {DISPLAY_SLOTS.map((slot) => {
+          {DISPLAY_SLOTS.map((slot, i) => {
             const m = members.find((x) => x.slot === slot);
             const ref = m ? vm.catalog.uniformById(m.uniformId) : null;
+            // A key muda com a equipe: trocar de dia ou de opção faz os cards entrarem de novo, um por vez.
             return (
-              <li key={slot} className="min-w-0">
+              <FadeUpItem key={`${tab}-${slot}-${m?.uniformId ?? "vazio"}`} order={2 + i} delay={delay} className="min-w-0">
                 <SlotCard
                   refItem={ref}
                   ctp={vm.catalog.ctpById(m?.ctpId)}
@@ -150,20 +184,22 @@ function ModeCard({ vm, day, mode, headerDesktopOnly, updated }: { vm: Vm; day: 
                   stunEffect={effect && ref?.uniform.effects.includes(effect) ? effect : undefined}
                   onPick={!ref ? () => vm.openBuilder(mode, day.number) : undefined}
                 />
-              </li>
+              </FadeUpItem>
             );
           })}
         </ul>
 
         {missing && (
-          <p className={cn("text-center text-sm font-semibold", missing.length ? "text-bad" : "text-ok")}>
-            {missing.length ? t("cycle:todayView.missing", { names: missing.join(", ") }) : t("cycle:todayView.haveAll")}
-          </p>
+          <FadeUp key={`missing-${tab}`} order={5} delay={delay}>
+            <p className={cn("text-center text-sm font-semibold", missing.length ? "text-bad" : "text-ok")}>
+              {missing.length ? t("cycle:todayView.missing", { names: missing.join(", ") }) : t("cycle:todayView.haveAll")}
+            </p>
+          </FadeUp>
         )}
         {team?.notes && <p className="flex items-start justify-center gap-1.5 text-center text-sm"><CrownIcon className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden />{team.notes}</p>}
 
         {/* Recomendada · Opção 2… · Minha */}
-        <div role="tablist" aria-label={t("cycle:todayView.teams", { mode })} className="scrollbar-slim -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        <FadeUp order={6} delay={delay} role="tablist" aria-label={t("cycle:todayView.teams", { mode })} className="scrollbar-slim -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
           {teams.map((x, i) => (
             <button
               key={x.id}
@@ -191,10 +227,10 @@ function ModeCard({ vm, day, mode, headerDesktopOnly, updated }: { vm: Vm; day: 
           >
             {mine.length ? t("cycle:todayView.mineDone") : t("cycle:todayView.mine")}
           </button>
-        </div>
+        </FadeUp>
 
         {/* Ações: rotação do causador de dano (principal), vídeo e montar a minha */}
-        <div className="flex flex-col gap-2">
+        <FadeUp order={7} delay={delay} className="flex flex-col gap-2">
           {dealers.length > 0 && (
             <div className={cn("grid gap-2", dealers.length > 1 && "grid-cols-2")}>
               {dealers.map((ref) => (
@@ -229,7 +265,7 @@ function ModeCard({ vm, day, mode, headerDesktopOnly, updated }: { vm: Vm; day: 
               </Button>
             )}
           </div>
-        </div>
+        </FadeUp>
       </div>
     </section>
   );
@@ -254,7 +290,7 @@ function CalendarPanel({ vm, selected, onSelect }: { vm: Vm; selected: number; o
     : [];
   return (
     <aside className="glass hidden flex-col gap-4 self-start rounded-md border border-border bg-card p-4 lg:sticky lg:top-20 lg:flex">
-      <div>
+      <FadeUp key={selected}>
         <p className="text-[0.7rem] font-extrabold tracking-[0.08em] text-muted-foreground uppercase">{t("common:nav.battle")}</p>
         <p className="mt-1 font-heading text-[2rem] leading-none">
           {isToday ? t("cycle:today") : t("cycle:todayView.dayLabel", { n: selected })}
@@ -270,7 +306,7 @@ function CalendarPanel({ vm, selected, onSelect }: { vm: Vm; selected: number; o
             </button>
           )
         )}
-      </div>
+      </FadeUp>
       <div className="grid grid-cols-7 gap-1 text-center">
         {vm.allDays.slice(0, 7).map((d) => (
           <span key={d.number} className="text-[0.65rem] font-bold text-muted-foreground lowercase">
@@ -421,10 +457,11 @@ function ModeToggle({ modes, value, onChange }: { modes: Mode[]; value: Mode; on
             aria-selected={on}
             onClick={() => onChange(m)}
             className={cn(
-              "flex min-h-[66px] items-center gap-2.5 overflow-hidden rounded-md border px-3.5 text-left transition-colors active:scale-[0.98]",
+              "relative isolate flex min-h-[66px] items-center gap-2.5 overflow-hidden rounded-md border px-3.5 text-left transition-colors active:scale-[0.98]",
               on ? cn("border-white/30 bg-linear-135 text-white [text-shadow:0_1px_2px_#0005]", look.gradient) : "border-border bg-card text-muted-foreground",
             )}
           >
+            <ModeBanner mode={m} from="30%" muted={!on} />
             <Icon className="size-6 shrink-0" aria-hidden />
             <span className="leading-none">
               <span className="block font-heading text-[1.6rem]">{m}</span>
@@ -488,8 +525,9 @@ export function TodayView() {
               )}
               <div className={cn("grid gap-4", modes.length > 1 && "lg:grid-cols-2")}>
                 {modes.map((m) => (
-                  <div key={m} className={cn("min-w-0", m !== shownMode && "hidden lg:block")}>
-                    <ModeCard key={`${day.number}-${m}`} vm={vm} day={day} mode={m} headerDesktopOnly={modes.length > 1} updated={isUpdated(m)} />
+                  // No celular, trocar de modo remonta o card (a key muda) e a sequência de entrada roda de novo.
+                  <div key={`${m}-${m === shownMode}`} className={cn("min-w-0", m !== shownMode && "hidden lg:block")}>
+                    <ModeCard key={`${day.number}-${m}`} vm={vm} day={day} mode={m} headerDesktopOnly={modes.length > 1} updated={isUpdated(m)} delay={modes.indexOf(m) * 0.12} />
                   </div>
                 ))}
               </div>
