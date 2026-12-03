@@ -82,9 +82,10 @@
    },
    "tips": {
     "1": "Tudo o que você publica aparece na hora para os membros, com data e autor.",
-    "2": "Conta marcada como Duplicada: a pessoa tem duas contas. Exclua a que não é usada."
+    "2": "Conta marcada como Duplicada: a pessoa tem duas contas. Exclua a que não é usada.",
+    "3": "Copiar mensagem do dia (só administradores): fica na tela Hoje e na BA clássica e copia a Meta do dia pronta para colar no grupo."
    },
-   "header8": "Minha conta: este guia, a Administração e Sair."
+   "header8": "Minha conta: Página inicial (BA nova ou clássica), este guia, a Administração e Sair."
   },
   "en": {
    "title": "Administration",
@@ -97,9 +98,10 @@
    },
    "tips": {
     "1": "Everything you publish shows up for members right away, with date and author.",
-    "2": "Account marked Duplicate: the person has two accounts. Delete the unused one."
+    "2": "Account marked Duplicate: the person has two accounts. Delete the unused one.",
+    "3": "Copy day message (admins only): on Today and in the classic AB, it copies the day's Meta ready to paste in the group."
    },
-   "header8": "My account: this guide, Administration and Sign out."
+   "header8": "My account: Start page (new or classic AB), this guide, Administration and Sign out."
   },
   "es": {
    "title": "Administración",
@@ -112,9 +114,10 @@
    },
    "tips": {
     "1": "Todo lo que publicas aparece al momento para los miembros, con fecha y autor.",
-    "2": "Cuenta marcada como Duplicada: la persona tiene dos cuentas. Elimina la que no se usa."
+    "2": "Cuenta marcada como Duplicada: la persona tiene dos cuentas. Elimina la que no se usa.",
+    "3": "Copiar mensaje del día (solo administradores): está en Hoy y en la BA clásica y copia la Meta del día lista para pegar en el grupo."
    },
-   "header8": "Mi cuenta: esta guía, la Administración y Salir."
+   "header8": "Mi cuenta: Página de inicio (BA nueva o clásica), esta guía, la Administración y Salir."
   }
  }
 }

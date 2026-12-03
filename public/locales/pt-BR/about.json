@@ -12,7 +12,7 @@
     "steps": {
       "1": "Toque no ícone de lápis no topo e escreva o seu nome no jogo.",
       "2": "Em Meu elenco, marque os agentes e uniformes que você tem e equipe os CTPs deles.",
-      "3": "Na Batalha de Aliança, abra o dia de hoje e veja a Meta. Toque em Montar minha equipe para montar a sua.",
+      "3": "Na Batalha de Aliança (aba Hoje), veja a Meta do dia. Toque em Minha equipe para montar a sua.",
       "4": "Depois de jogar, anote quanto fez em Pontuações e acompanhe sua evolução."
     }
   },
@@ -20,6 +20,8 @@
     "title": "Dúvidas gerais",
     "items": {
       "saved": "Tudo o que você marca (elenco, equipes, CTPs, nome e pontuações) fica salvo no aparelho e na sua conta: entre em outro aparelho e está tudo lá.",
+      "login": "Marque Manter logado ao entrar: o site lembra a escolha neste aparelho e você não precisa entrar de novo. A sessão só acaba se você sair ou ficar 30 dias sem abrir o site.",
+      "startPage": "O site abre na BA nova (Hoje). Prefere a BA clássica, com os 28 dias? Em Minha conta › Página inicial, escolha 28 dias (BA clássica). Vale para este aparelho.",
       "sync": "Se aparecer a pergunta sobre qual versão manter, é porque este aparelho e a sua conta estão diferentes. Escolha a que tem as suas marcações mais recentes.",
       "help": "Cada tela tem um botão de ajuda (?) no canto, com um resumo do que fazer ali.",
       "password": "Esqueceu a senha ou não tem acesso? Fale com um administrador da aliança: só eles criam contas e trocam senhas.",
@@ -28,34 +30,58 @@
   },
   "sections": {
     "header": {
-      "title": "Barra do topo",
-      "intro": "Fica em todas as telas. É por aqui que você troca de tela e ajusta o site do seu jeito.",
+      "title": "Barra do topo e menu",
+      "intro": "Fica em todas as telas. No PC, as telas do site ficam no topo; no celular, no menu de baixo.",
       "markers": {
-        "1": "Menu (celular): abre as telas do site e também o idioma, o tamanho da letra e o tema.",
-        "2": "Telas do site (PC): Batalha de Aliança, Meu elenco, Rotações, Estatísticas e Pontuações.",
+        "1": "Menu de baixo (celular): BA, Elenco e Rotações. Em Mais ficam as outras telas, o idioma, o tamanho da letra e o tema.",
+        "2": "Telas do site (PC): Batalha de Aliança, Meu elenco e Rotações. Pontos e Estatísticas ficam nas abas da BA.",
         "3": "Apoiar: a chave Pix para ajudar quem mantém o site.",
-        "4": "Idioma: português, inglês ou espanhol.",
-        "5": "Tamanho da letra: aumente se estiver difícil de ler.",
-        "6": "Tema claro ou escuro.",
-        "7": "Seu nome no jogo: aparece nas imagens que você exporta.",
-        "8": "Minha conta: este guia e Sair."
+        "4": "Sites da aliança: outras ferramentas da Sword Brasil para o Marvel Future Fight.",
+        "5": "Notificações: lembretes dos mega eventos e avisos de Meta atualizada, no celular ou no PC.",
+        "6": "Idioma: português, inglês ou espanhol.",
+        "7": "Tamanho da letra: aumente se estiver difícil de ler.",
+        "8": "Tema claro ou escuro.",
+        "9": "Seu nome no jogo: aparece nas imagens que você exporta.",
+        "10": "Minha conta: Página inicial (BA nova ou clássica), este guia e Sair."
       },
       "tips": {
-        "1": "No celular, o idioma, a letra e o tema ficam dentro do menu (☰).",
+        "1": "No celular, o idioma, a letra e o tema ficam em Mais, no menu de baixo.",
         "2": "Dias sem restrição do mesmo modo usam a mesma equipe: mude uma BAX livre e as outras BAX livres mudam junto (o mesmo vale para a BAL). Dá para desligar no montador.",
         "3": "Para voltar a este guia, abra Minha conta e toque em Sobre o site."
       }
     },
+    "today": {
+      "title": "BA nova: Hoje",
+      "intro": "A tela inicial do site. Mostra um dia por vez: a Meta de cada modo, as alternativas e a sua equipe, com os personagens em destaque.",
+      "markers": {
+        "1": "Abas da BA: Hoje (BA nova), 28 dias (BA clássica), Pontos e Estatísticas.",
+        "2": "Escolher o dia: o calendário no PC, ou as setas e a faixa de dias no celular. Pontinho rosa é dia de BAI.",
+        "3": "Rotações do dia (PC): o causador de dano de cada Meta do dia. Toque para ver a rotação.",
+        "4": "Ver os 28 dias: abre a BA clássica, com o ciclo inteiro.",
+        "5": "Modo: no PC, a BAX e a BAL ficam lado a lado; no celular, toque para trocar.",
+        "6": "Requisitos (quem pode lutar) e Atordoar com (o efeito que atordoa o chefe na temporada).",
+        "7": "A equipe: Esquerda, Líder e Direita. O Striker fica na foto redonda, o CTP no canto, Dano marca o causador de dano e ✓ mostra que você tem o personagem.",
+        "8": "Recomendada, alternativas e Minha equipe: troque de equipe sem sair do dia.",
+        "9": "Ver rotação: a ordem das habilidades do causador de dano.",
+        "10": "Minha equipe: abre o montador para montar ou editar a sua equipe do dia."
+      },
+      "tips": {
+        "1": "Prefere abrir o site na BA clássica? Em Minha conta › Página inicial, escolha 28 dias (BA clássica).",
+        "2": "Embaixo da equipe aparece quem você não tem (Você não tem: …). Para isso, marque o elenco em Meu elenco.",
+        "3": "O selo Meta atualizada aparece quando a equipe recomendada mudou desde a sua última visita."
+      }
+    },
     "cycle": {
-      "title": "Batalha de Aliança: o ciclo",
-      "intro": "A tela inicial. Mostra os 28 dias do ciclo com a BAX e a BAL lado a lado; nos dias de BAI, só ela acontece.",
+      "title": "BA clássica: os 28 dias",
+      "intro": "Na aba 28 dias. Mostra o ciclo inteiro numa página, com a BAX e a BAL lado a lado; nos dias de BAI, só ela acontece. O dia de hoje aparece primeiro e os outros carregam em seguida.",
       "markers": {
         "1": "Os 28 dias do ciclo: toque num dia para ir até ele. O de hoje fica aceso e os de BAI ficam em vermelho.",
         "2": "Hoje: volta para o dia atual da BA de qualquer ponto da página.",
         "3": "Semanas: mostra só uma semana (S1 a S4) ou todas.",
         "4": "Exportar: baixa a tabela do ciclo (completa, só a Meta ou só as suas equipes) para mandar no grupo.",
         "5": "Limpar equipes: apaga as equipes que você montou (todas ou de um modo). O elenco e os CTPs ficam.",
-        "6": "Ajuda: o que significam as cores, a marca verde e o ícone de CTP nos retratos."
+        "6": "Ajuda: o que significam as cores, a marca verde e o ícone de CTP nos retratos.",
+        "7": "Abas da BA: volte para Hoje (BA nova) quando quiser."
       },
       "tips": {
         "1": "O dia da BA vira às 12h e a pontuação semanal reseta às 22h do dia do reset (horário de Brasília).",
@@ -65,7 +91,7 @@
     },
     "day": {
       "title": "O dia: Meta e minha equipe",
-      "intro": "Cada dia tem a BAX e a BAL, com a restrição, a equipe Meta, as alternativas e a equipe que você montou.",
+      "intro": "Na BA clássica, cada dia tem a BAX e a BAL, com a restrição, a equipe Meta, as alternativas e a equipe que você montou.",
       "markers": {
         "1": "Você está aqui: o dia atual da BA e quanto falta para virar.",
         "2": "Efeito da temporada: atordoe o chefe com esse efeito em todos os dias do modo.",
@@ -83,7 +109,7 @@
     },
     "team": {
       "title": "Montar minha equipe",
-      "intro": "Escolha os três agentes do dia (líder e dois apoios), o CTP e o Striker de cada um. Só aparecem os que atendem à restrição.",
+      "intro": "Abre pelo botão Minha equipe (na tela Hoje) ou Montar minha equipe (na BA clássica). Escolha os três agentes do dia (líder e dois apoios), o CTP e o Striker de cada um. Só aparecem os que atendem à restrição.",
       "markers": {
         "1": "Escolher entre todos os personagens: monta sem precisar preencher o elenco (a restrição continua valendo).",
         "2": "Copiar Meta ou Copiar Alternativa: copia a equipe recomendada de uma vez.",
@@ -135,7 +161,7 @@
     },
     "stats": {
       "title": "Estatísticas",
-      "intro": "Quem mais aparece nas equipes do ciclo (bons investimentos) e os CTPs que você equipou.",
+      "intro": "Na aba Estatísticas da BA (no celular, também em Mais). Quem mais aparece nas equipes do ciclo (bons investimentos) e os CTPs que você equipou.",
       "markers": {
         "1": "Metas: conta as equipes recomendadas pela Sword Brasil.",
         "2": "Minhas equipes: conta as equipes que você montou.",
@@ -153,7 +179,7 @@
     },
     "scores": {
       "title": "Pontuações",
-      "intro": "Anote quanto fez em cada modo e acompanhe se você melhorou contra o mesmo dia do mês anterior. Só você vê as suas pontuações.",
+      "intro": "Na aba Pontos da BA (no celular, também em Mais). Anote quanto fez em cada modo e acompanhe se você melhorou contra o mesmo dia do mês anterior. Só você vê as suas pontuações.",
       "markers": {
         "1": "Resumo: hoje, a semana, a temporada e o seu melhor dia.",
         "2": "Escolha o dia que vai anotar (abre no dia de hoje).",
