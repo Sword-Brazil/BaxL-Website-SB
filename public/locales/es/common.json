@@ -18,7 +18,10 @@
     "scores": "Puntuaciones",
     "about": "Acerca del sitio",
     "notifications": "Notificaciones",
-    "sites": "Sitios de la alianza"
+    "sites": "Sitios de la alianza",
+    "ba": "BA",
+    "rosterShort": "Plantel",
+    "more": "Más"
   },
   "modes": {
     "BAX": "Batalla de Alianza Extrema",
@@ -399,5 +402,21 @@
   "strikerPalette": {
     "search": "Buscar Striker",
     "none": "Ningún Striker encontrado"
+  },
+  "ba": {
+    "tabs": {
+      "today": "Hoy",
+      "cycle": "28 días",
+      "scores": "Puntos",
+      "stats": "Estadísticas"
+    }
+  },
+  "startPage": {
+    "label": "Página de inicio",
+    "hint": "Dónde abre el sitio en este dispositivo",
+    "options": {
+      "today": "Hoy (BA nueva)",
+      "cycle": "28 días (BA clásica)"
+    }
   }
 }

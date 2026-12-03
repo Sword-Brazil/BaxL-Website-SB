@@ -1,4 +1,5 @@
 import { Head, Html, Main, NextScript } from "next/document";
+import { START_PAGE_SCRIPT } from "@/models/rules/startPage";
 import { FONT_SIZE_SCRIPT } from "@/views/layout/FontSizeMenu";
 
 // O atributo `lang` do <html> é definido pelo Next a partir do locale (i18n do Pages Router).
@@ -17,6 +18,8 @@ export default function Document() {
         <meta name="apple-mobile-web-app-status-bar-style" content="black" />
         {/* Aplica o tamanho de fonte salvo antes da primeira pintura, para a tela não "pular". */}
         <script dangerouslySetInnerHTML={{ __html: FONT_SIZE_SCRIPT }} />
+        {/* Ao abrir o site na raiz, vai direto para a página inicial escolhida (Menu da conta). */}
+        <script dangerouslySetInnerHTML={{ __html: START_PAGE_SCRIPT }} />
       </Head>
       <body className="min-h-dvh antialiased">
         <Main />

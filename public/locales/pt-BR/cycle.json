@@ -61,5 +61,51 @@
     "mine": "Só minhas equipes",
     "subtitleMine": "Minhas equipes por dia · {{week}} · Sword Brasil",
     "noMine": "Sem equipe montada"
+  },
+  "todayView": {
+    "pick": "Escolher",
+    "damage": "Dano",
+    "defaultUniform": "Traje padrão",
+    "needs": "Requisitos",
+    "effect": "Atordoar com",
+    "noRestriction": "Sem restrição",
+    "allReleased": "Todos os agentes liberados",
+    "recommended": "Recomendada",
+    "option": "Opção {{n}}",
+    "mine": "Minha equipe",
+    "mineDone": "Minha equipe ✓",
+    "seeRotation": "Ver rotação de {{name}}",
+    "rotation": "Rotação de {{name}}",
+    "buildMine": "Minha equipe",
+    "editMine": "Editar minha equipe",
+    "rosterLink": "Marque seu elenco",
+    "rosterHint": "para ver quais equipes você consegue montar.",
+    "dayLabel": "Dia {{n}}",
+    "backToday": "Voltar para hoje",
+    "turnsIn": "Próximo dia em",
+    "dayOf": "Dia {{day}} de 28 · Semana {{week}}",
+    "rotationsOfDay": "Rotações do dia",
+    "fullCycle": "Ver os 28 dias",
+    "teams": "Equipes {{mode}}",
+    "modeLabel": "Modo",
+    "todayShort": "hoje",
+    "missing": "Você não tem: {{names}}",
+    "haveAll": "Você tem os três personagens",
+    "modeShort": {
+      "BAX": "Batalha Extrema",
+      "BAL": "Batalha Lenda",
+      "BAI": "Batalha Infinita"
+    },
+    "weekdayFull": {
+      "QUI": "quinta",
+      "SEX": "sexta",
+      "SÁB": "sábado",
+      "DOM": "domingo",
+      "SEG": "segunda",
+      "TER": "terça",
+      "QUA": "quarta"
+    },
+    "prevDay": "Dia anterior",
+    "nextDay": "Próximo dia"
   }
 }

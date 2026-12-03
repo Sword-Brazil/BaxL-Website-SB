@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useRouter } from "next/router";
 import { useTranslation } from "next-i18next/pages";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,10 +12,30 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { ApiError } from "@/models/api/client";
 import { safeNextPath } from "@/models/rules/safeRedirect";
+import { readStartPage } from "@/models/rules/startPage";
 import { LoginSchema, type LoginFormValues, type LoginInput } from "@/models/schemas/auth";
 import { useAuthViewModel } from "@/viewmodels/useAuthViewModel";
 import { TextField } from "@/views/shared/FormFields";
 import { Hint } from "@/views/shared/Hint";
+
+const REMEMBER_KEY = "mff-remember-login";
+
+function readRemember() {
+  try {
+    return localStorage.getItem(REMEMBER_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function saveRemember(remember: boolean) {
+  try {
+    if (remember) localStorage.setItem(REMEMBER_KEY, "1");
+    else localStorage.removeItem(REMEMBER_KEY);
+  } catch {
+    // Sem armazenamento (aba privada): a escolha não fica salva.
+  }
+}
 
 export function LoginView() {
   const { t } = useTranslation("auth");
@@ -24,14 +45,20 @@ export function LoginView() {
     resolver: zodResolver(LoginSchema),
     defaultValues: { username: "", password: "", remember: false },
   });
+  // "Manter logado" marcado uma vez fica marcado nas próximas vezes (neste aparelho).
+  useEffect(() => {
+    if (readRemember()) form.setValue("remember", true);
+  }, [form]);
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
       await login(values);
+      saveRemember(values.remember);
       toast.success(t("login.welcome"));
       const next = safeNextPath(router.query.next);
-      // Volta para onde a pessoa ia antes do login (o site é só para membros).
-      router.push(next ?? "/");
+      // Volta para onde a pessoa ia antes do login (o site é só para membros); sem isso, para a
+      // página inicial escolhida.
+      router.push(next ?? readStartPage());
     } catch {
       /* erro exibido abaixo */
     }

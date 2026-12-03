@@ -56,7 +56,8 @@ export function SupportButton() {
         <Button
           variant="outline"
           size="sm"
-          className="border-spark/50 text-spark hover:bg-spark/10 hover:text-spark"
+          // Só o ícone (celular e xl): botão quadrado, com o ícone no centro.
+          className="border-spark/50 text-spark hover:bg-spark/10 hover:text-spark max-sm:w-7 max-sm:px-0! xl:w-7 xl:px-0!"
           aria-label={t("footer.support.button")}
           title={t("footer.support.button")}
         >

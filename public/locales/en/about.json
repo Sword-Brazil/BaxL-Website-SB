@@ -12,7 +12,7 @@
     "steps": {
       "1": "Tap the pencil icon at the top and type your in-game name.",
       "2": "In My roster, mark the agents and uniforms you own and equip their CTPs.",
-      "3": "In Alliance Battle, open today and check the Meta. Tap Build my team to build yours.",
+      "3": "In Alliance Battle (Today tab), check the day's Meta. Tap My team to build yours.",
       "4": "After playing, log your points in Scores and follow your progress."
     }
   },
@@ -20,6 +20,8 @@
     "title": "General questions",
     "items": {
       "saved": "Everything you mark (roster, teams, CTPs, name and scores) is saved on the device and in your account: sign in on another device and it's all there.",
+      "login": "Check Keep me signed in when you sign in: the site remembers it on this device and you don't need to sign in again. The session only ends if you sign out or go 30 days without opening the site.",
+      "startPage": "The site opens on the new AB (Today). Prefer the classic AB with all 28 days? In My account › Start page, pick 28 days (classic AB). It applies to this device.",
       "sync": "If you're asked which version to keep, this device and your account differ. Pick the one with your latest changes.",
       "help": "Every screen has a help button (?) in the corner with a summary of what to do there.",
       "password": "Forgot your password or have no access? Talk to an alliance administrator: only they create accounts and change passwords.",
@@ -28,34 +30,58 @@
   },
   "sections": {
     "header": {
-      "title": "Top bar",
-      "intro": "It's on every screen. Use it to switch screens and adjust the site to your liking.",
+      "title": "Top bar and menu",
+      "intro": "It's on every screen. On PC, the site's screens are at the top; on phones, in the bottom menu.",
       "markers": {
-        "1": "Menu (phone): opens the site's screens plus language, text size and theme.",
-        "2": "Site screens (PC): Alliance Battle, My roster, Rotations, Statistics and Scores.",
-        "3": "Support: the Pix key to help whoever maintains the site.",
-        "4": "Language: Portuguese, English or Spanish.",
-        "5": "Text size: make it bigger if it's hard to read.",
-        "6": "Light or dark theme.",
-        "7": "Your in-game name: shown on the images you export.",
-        "8": "My account: this guide and Sign out."
+        "1": "Bottom menu (phone): AB, Roster and Rotations. More holds the other screens, language, text size and theme.",
+        "2": "Site screens (PC): Alliance Battle, My roster and Rotations. Points and Statistics are tabs inside AB.",
+        "3": "Support: the Pix key to help whoever keeps the site running.",
+        "4": "Alliance sites: other Sword Brasil tools for Marvel Future Fight.",
+        "5": "Notifications: mega event reminders and Meta updated alerts, on phone or PC.",
+        "6": "Language: Portuguese, English or Spanish.",
+        "7": "Text size: make it bigger if it's hard to read.",
+        "8": "Light or dark theme.",
+        "9": "Your in-game name: shows on the images you export.",
+        "10": "My account: Start page (new or classic AB), this guide and Sign out."
       },
       "tips": {
-        "1": "On the phone, language, text size and theme are inside the menu (☰).",
+        "1": "On phones, language, text size and theme are under More, in the bottom menu.",
         "2": "Unrestricted days of the same mode share a team: change a free BAX and the other free BAX days follow (same for BAL). You can turn this off in the builder.",
         "3": "To come back to this guide, open My account and tap About the site."
       }
     },
+    "today": {
+      "title": "New AB: Today",
+      "intro": "The site's home screen. It shows one day at a time: each mode's Meta, the alternatives and your team, with the characters up front.",
+      "markers": {
+        "1": "AB tabs: Today (new AB), 28 days (classic AB), Points and Statistics.",
+        "2": "Pick the day: the calendar on PC, or the arrows and day strip on phones. A pink dot is a BAI day.",
+        "3": "Today's rotations (PC): the damage dealer of each Meta of the day. Tap to see the rotation.",
+        "4": "See all 28 days: opens the classic AB with the whole cycle.",
+        "5": "Mode: on PC, BAX and BAL sit side by side; on phones, tap to switch.",
+        "6": "Requirements (who can fight) and Stun with (the effect that stuns the boss this season).",
+        "7": "The team: Left, Leader and Right. The Striker is the round photo, the CTP is in the corner, Damage marks the damage dealer and ✓ means you own the character.",
+        "8": "Recommended, alternatives and My team: switch teams without leaving the day.",
+        "9": "See rotation: the damage dealer's skill order.",
+        "10": "My team: opens the builder to build or edit your team for the day."
+      },
+      "tips": {
+        "1": "Prefer opening the site on the classic AB? In My account › Start page, pick 28 days (classic AB).",
+        "2": "Below the team you see who you're missing (You don't have: …). Mark your roster in My roster for that.",
+        "3": "The Meta updated badge shows up when the recommended team changed since your last visit."
+      }
+    },
     "cycle": {
-      "title": "Alliance Battle: the cycle",
-      "intro": "The home screen. It shows the 28 days of the cycle with BAX and BAL side by side; on BAI days, only BAI happens.",
+      "title": "Classic AB: the 28 days",
+      "intro": "In the 28 days tab. It shows the whole cycle on one page, with BAX and BAL side by side; on BAI days, only BAI happens. Today shows up first and the other days load right after.",
       "markers": {
         "1": "The 28 days of the cycle: tap a day to jump to it. Today is lit and BAI days are red.",
         "2": "Today: back to the current battle day from anywhere on the page.",
         "3": "Weeks: show only one week (S1 to S4) or all of them.",
         "4": "Export: download the cycle table (full, Meta only or only your teams) to share with the group.",
         "5": "Clear teams: deletes the teams you built (all or one mode). Roster and CTPs stay.",
-        "6": "Help: what the colors, the green check and the CTP icon on portraits mean."
+        "6": "Help: what the colors, the green check and the CTP icon on portraits mean.",
+        "7": "AB tabs: go back to Today (new AB) whenever you want."
       },
       "tips": {
         "1": "The battle day turns at 12:00 and weekly points reset at 22:00 on reset day (Brasília time).",
@@ -65,7 +91,7 @@
     },
     "day": {
       "title": "The day: Meta and my team",
-      "intro": "Each day has BAX and BAL, with the restriction, the Meta team, the alternatives and the team you built.",
+      "intro": "In the classic AB, each day has BAX and BAL, with the restriction, the Meta team, the alternatives and the team you built.",
       "markers": {
         "1": "You are here: the current battle day and how long until it turns.",
         "2": "Season effect: stun the boss with this effect on every day of the mode.",
@@ -83,7 +109,7 @@
     },
     "team": {
       "title": "Build my team",
-      "intro": "Pick the day's three agents (leader and two supports), plus each one's CTP and Striker. Only agents that meet the restriction show up.",
+      "intro": "Opens from the My team button (on Today) or Build my team (in the classic AB). Pick the day's three agents (leader and two supports), each one's CTP and Striker. Only agents that meet the restriction show up.",
       "markers": {
         "1": "Pick from every character: build without filling your roster (the restriction still applies).",
         "2": "Copy Meta or Copy Alternative: copies the recommended team at once.",
@@ -135,7 +161,7 @@
     },
     "stats": {
       "title": "Statistics",
-      "intro": "Who shows up the most in the cycle's teams (good investments) and the CTPs you equipped.",
+      "intro": "In AB's Statistics tab (on phones, also under More). Who shows up most in the cycle's teams (good investments) and the CTPs you equipped.",
       "markers": {
         "1": "Metas: counts the teams recommended by Sword Brasil.",
         "2": "My teams: counts the teams you built.",
@@ -153,7 +179,7 @@
     },
     "scores": {
       "title": "Scores",
-      "intro": "Log your points for each mode and see whether you improved against the same day last month. Only you see your scores.",
+      "intro": "In AB's Points tab (on phones, also under More). Write down your score in each mode and see if you improved against the same day last month. Only you see your scores.",
       "markers": {
         "1": "Summary: today, the week, the season and your best day.",
         "2": "Choose the day to log (it opens on today).",

@@ -16,7 +16,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
       {/* Logo recortado, sem fundo: aparece inteiro, sem moldura nem corte nos cantos. */}
       <Image src="/brand/logo.png" alt="" width={497} height={512} priority className="h-12 w-auto shrink-0 object-contain" />
       <span className={cn("flex flex-col leading-none", compact && "max-[400px]:sr-only")}>
-        <span className="font-heading text-base font-bold tracking-widest whitespace-nowrap text-energy uppercase max-[380px]:text-sm max-[380px]:tracking-wider">
+        <span className="font-heading text-xl font-extrabold whitespace-nowrap text-foreground max-[380px]:text-lg">
           {t("brand.name")}
         </span>
         <span className="hidden text-[0.7rem] text-muted-foreground sm:inline">{t("brand.tagline")}</span>

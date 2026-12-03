@@ -12,9 +12,10 @@ import { AnnotatedShot, publicShots, type GuideShotId, type ShotSet } from "./An
 
 /** Seções públicas do guia, na ordem da página: o print, a tela que ele mostra e quantos itens tem. */
 const SECTIONS: { id: GuideShotId; href: string; markers: number; tips: number; wide?: boolean }[] = [
-  { id: "header", href: "/", markers: 8, tips: 3, wide: true },
-  { id: "cycle", href: "/", markers: 6, tips: 3 },
-  { id: "day", href: "/", markers: 7, tips: 3 },
+  { id: "header", href: "/", markers: 10, tips: 3, wide: true },
+  { id: "today", href: "/", markers: 10, tips: 3 },
+  { id: "cycle", href: "/ciclo", markers: 7, tips: 3 },
+  { id: "day", href: "/ciclo", markers: 7, tips: 3 },
   { id: "team", href: "/", markers: 9, tips: 3 },
   { id: "roster", href: "/meu-elenco", markers: 8, tips: 2 },
   { id: "rotations", href: "/rotacoes", markers: 4, tips: 2 },
@@ -28,7 +29,9 @@ const START_STEPS = [
   { n: 3, href: "/" },
   { n: 4, href: "/minhas-pontuacoes" },
 ] as const;
-const GENERAL = ["saved", "sync", "help", "password", "error"] as const;
+const GENERAL = ["saved", "login", "startPage", "sync", "help", "password", "error"] as const;
+/** Item "Minha conta" na barra do topo: quem é admin vê a versão com a Administração. */
+const ACCOUNT_MARKER = 10;
 const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 
 const Num = ({ n }: { n: number }) => (
@@ -108,7 +111,7 @@ export function AboutView() {
     const key = `sections.${s.id}`;
     const markers = range(s.markers).map((n) => t(`${key}.markers.${n}`));
     // Quem é admin vê o item "Minha conta" com a Administração.
-    if (s.id === "header" && adminGuide.data) markers[7] = adminGuide.data.header8;
+    if (s.id === "header" && adminGuide.data) markers[ACCOUNT_MARKER - 1] = adminGuide.data.header8;
     return { ...s, title: t(`${key}.title`), intro: t(`${key}.intro`), markers, tips: range(s.tips).map((n) => t(`${key}.tips.${n}`)), shots: publicShots(s.id) };
   });
   if (isAdmin && adminGuide.data) {

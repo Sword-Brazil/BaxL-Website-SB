@@ -1,3 +1,4 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTranslation } from "next-i18next/pages";
 import { CalendarClockIcon, ChevronDownIcon, ClipboardCopyIcon, FileDownIcon, InfinityIcon, PencilIcon, PlusIcon, SparklesIcon, SwordsIcon, TimerResetIcon, Trash2Icon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -211,7 +212,85 @@ function BaiPanel({ day, vm }: { day: number; vm: Vm }) {
   );
 }
 
-function DayRow({ day, vm, updated }: { day: CycleDay; vm: Vm; updated: ReadonlySet<string> }) {
+/** Altura reservada para um dia ainda não montado (a diferença é compensada na rolagem). */
+const PENDING_DAY_HEIGHT = 360;
+/** Dias montados de cara (os mais próximos de hoje); os outros entram um a um, em sequência. */
+const FIRST_DAYS = 3;
+
+/**
+ * Os 28 dias têm milhares de elementos e imagens: montar tudo de uma vez travava a tela por segundos
+ * (pior no celular). A ordem de montagem começa pelo dia de hoje (ou o #dia-N do link); os próximos
+ * dias vêm um pouco antes dos anteriores. Sem o dia de referência ainda, nada tem ordem (Infinity).
+ */
+function useDayRanks(days: CycleDay[], focus: number | null) {
+  return useMemo(() => {
+    if (focus == null) return new Map<number, number>();
+    const dist = (n: number) => (n >= focus ? n - focus : (focus - n) * 1.5);
+    return new Map([...days].sort((a, b) => dist(a.number) - dist(b.number)).map((d, i) => [d.number, i]));
+  }, [days, focus]);
+}
+
+/**
+ * Quantos dias (pela ordem) já podem ser montados. Cada dia, ao aparecer, libera o seguinte numa
+ * nova tarefa: entre um e outro o navegador pinta a tela e responde ao toque. Só os dias que mudam de
+ * "espera" para "pronto" são redesenhados.
+ */
+function createDayRelease() {
+  let released = FIRST_DAYS;
+  const listeners = new Set<() => void>();
+  return {
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    get: () => released,
+    /** O dia `rank` apareceu: libera o próximo (repetir a chamada não libera dois). */
+    mounted(rank: number) {
+      window.setTimeout(() => {
+        if (rank + 2 <= released) return;
+        released = rank + 2;
+        listeners.forEach((l) => l());
+      }, 0);
+    },
+  };
+}
+type DayRelease = ReturnType<typeof createDayRelease>;
+
+/** Conteúdo de um dia: um bloco reservado até chegar a sua vez. */
+function DeferredDayBody({ rank, release, children }: { rank: number; release: DayRelease; children: ReactNode }) {
+  const ready = useSyncExternalStore(release.subscribe, () => rank < release.get(), () => false);
+  if (!ready) {
+    return (
+      <div aria-busy className="p-3" style={{ height: PENDING_DAY_HEIGHT }}>
+        <Skeleton className="size-full" />
+      </div>
+    );
+  }
+  return (
+    <MountedDayBody onMounted={() => release.mounted(rank)}>{children}</MountedDayBody>
+  );
+}
+
+/**
+ * Se o dia entrar acima da tela, a rolagem é corrigida pela diferença de altura, para o que a pessoa
+ * está vendo não pular (uma vez só, mesmo com o efeito rodando em dobro no modo de desenvolvimento).
+ */
+function MountedDayBody({ onMounted, children }: { onMounted: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const corrected = useRef(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || corrected.current) return;
+    corrected.current = true;
+    if (el.getBoundingClientRect().bottom <= 0) window.scrollBy(0, el.offsetHeight - PENDING_DAY_HEIGHT);
+  }, []);
+  // Só na montagem: o próximo dia é liberado uma vez.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(onMounted, []);
+  return <div ref={ref}>{children}</div>;
+}
+
+function DayRow({ day, vm, updated, rank, release }: { day: CycleDay; vm: Vm; updated: ReadonlySet<string>; rank: number; release: DayRelease }) {
   const { t } = useTranslation(["cycle", "common"]);
   const isToday = vm.currentDay === day.number;
   const isUpdated = (mode: string) => updated.has(day.isBai ? "BAI" : `${mode} ${day.number}`);
@@ -254,19 +333,21 @@ function DayRow({ day, vm, updated }: { day: CycleDay; vm: Vm; updated: Readonly
           <span className="normal-case opacity-90">{t("cycle:endsIn", { time: vm.timeToNextDay })}</span>
         </div>
       )}
-      {day.isBai ? (
-        <BaiPanel day={day.number} vm={vm} />
-      ) : (
-        <div className="grid divide-y *:min-w-0 md:grid-cols-2 md:divide-x md:divide-y-0">
-          <ModePanel mode="BAX" day={day.number} data={day.bax} vm={vm} updated={isUpdated("BAX")} />
-          <ModePanel mode="BAL" day={day.number} data={day.bal} vm={vm} updated={isUpdated("BAL")} />
-        </div>
-      )}
+      <DeferredDayBody rank={rank} release={release}>
+        {day.isBai ? (
+          <BaiPanel day={day.number} vm={vm} />
+        ) : (
+          <div className="grid divide-y *:min-w-0 md:grid-cols-2 md:divide-x md:divide-y-0">
+            <ModePanel mode="BAX" day={day.number} data={day.bax} vm={vm} updated={isUpdated("BAX")} />
+            <ModePanel mode="BAL" day={day.number} data={day.bal} vm={vm} updated={isUpdated("BAL")} />
+          </div>
+        )}
+      </DeferredDayBody>
     </section>
   );
 }
 
-function BuilderDialog({ vm }: { vm: Vm }) {
+export function BuilderDialog({ vm }: { vm: Vm }) {
   const { t } = useTranslation(["cycle", "days"]);
   const b = vm.builder;
   const day = b ? vm.allDays.find((d) => d.number === b.day) : null;
@@ -344,6 +425,30 @@ export function CycleView() {
   const vm = useCycleViewModel();
   const exporter = useTeamsExportViewModel(vm);
   const updated = useMetaUpdatesNotice(vm.cycle);
+  // Dia do link (#dia-N) ou hoje: é por ele que a montagem começa.
+  const [linkedDay] = useState(() => {
+    if (typeof window === "undefined") return null;
+    const m = /^#dia-(\d+)$/.exec(window.location.hash);
+    return m ? Number(m[1]) : null;
+  });
+  // Sem o relógio (falhou ou demorou), começa pelo primeiro dia depois de um instante.
+  const [clockTimedOut, setClockTimedOut] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setClockTimedOut(true), 1500);
+    return () => window.clearTimeout(id);
+  }, []);
+  const focus = linkedDay ?? vm.currentDay ?? (clockTimedOut ? (vm.days[0]?.number ?? null) : null);
+  const ranks = useDayRanks(vm.days, focus);
+  const [release] = useState(createDayRelease);
+  // A correção da rolagem ao montar os dias fica com MountedDayBody: sem a ancoragem automática do
+  // navegador (que já existe no Chrome e corrigiria em dobro; no Safari não existe).
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.overflowAnchor = "none";
+    return () => {
+      root.style.overflowAnchor = "";
+    };
+  }, []);
   const resetNotice = vm.clock?.isResetDay ? (vm.clock.beforeWeeklyReset ? "before" : "after") : null;
 
   return (
@@ -451,7 +556,7 @@ export function CycleView() {
       >
         <div className="flex flex-col gap-4">
           {vm.days.map((day) => (
-            <DayRow key={day.number} day={day} vm={vm} updated={updated} />
+            <DayRow key={day.number} day={day} vm={vm} updated={updated} rank={ranks.get(day.number) ?? Infinity} release={release} />
           ))}
         </div>
       </QueryState>
