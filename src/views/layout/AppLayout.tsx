@@ -63,7 +63,7 @@ function MobileNav({ pathname }: { pathname: string }) {
             asChild
             variant={isActive(pathname, item.href) ? "secondary" : "ghost"}
             size="touch"
-            className="justify-start font-heading tracking-wider uppercase"
+            className="justify-start font-semibold"
           >
             <Link href={item.href}>
               {item.key === "admin" && <ShieldIcon data-icon="inline-start" />}
@@ -239,7 +239,8 @@ export function AppLayout({ title, children, wide = false }: { title?: string; c
         <meta property="og:image" content="/brand/og-logo.jpg" />
       </Head>
       <div className="flex min-h-dvh flex-col">
-        <header className="sticky top-0 z-40 border-b border-energy/15 bg-background/95">
+        {/* Topo do v2: translúcido com desfoque e uma linha em gradiente que acende no meio. */}
+        <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-[14px] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-linear-to-r after:from-transparent after:via-energy/45 after:to-transparent">
           <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
             {isLoggedIn && (
               <Sheet>
@@ -281,7 +282,7 @@ export function AppLayout({ title, children, wide = false }: { title?: string; c
                         active={isActive(pathname, item.href)}
                         className={cn(
                           navigationMenuTriggerStyle(),
-                          "font-heading tracking-wider uppercase data-active:text-energy",
+                          "font-semibold text-muted-foreground hover:text-foreground data-active:bg-transparent data-active:text-foreground data-active:[&_svg]:text-energy",
                         )}
                       >
                         <Link href={item.href}>{t(`nav.${item.key}`)}</Link>
@@ -340,9 +341,9 @@ export function AppLayout({ title, children, wide = false }: { title?: string; c
         </main>
         <SelectionsSyncDialog />
 
-        <footer className="border-t border-energy/10 py-6">
+        <footer className="border-t border-border py-6">
           <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 text-xs text-muted-foreground">
-            <p className="font-heading tracking-wider text-energy/80 uppercase">{t("footer.alliance")}</p>
+            <p className="text-[0.7rem] font-extrabold tracking-[0.08em] text-muted-foreground uppercase">{t("footer.alliance")}</p>
             <p>{t("footer.disclaimer")}</p>
             <p>{t("footer.credit")}</p>
             {isLoggedIn && (
