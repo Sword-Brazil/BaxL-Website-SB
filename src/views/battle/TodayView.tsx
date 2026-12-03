@@ -27,14 +27,61 @@ import { DuoBadge, rotationHref, type StripMember } from "@/views/shared/TeamStr
 type Vm = CycleViewModel;
 
 /**
- * Visual de cada modo no v2: gradiente, ícone (BAX gelo, BAL fogo, BAI infinito) e a arte do chefe
+ * Visual de cada modo no v2: tons de acento, ícone (BAX gelo, BAL fogo, BAI infinito) e a arte do chefe
  * do modo (banners do Thanos Vibes, guardados em /assets/art) com o enquadramento do pacote.
  */
-const MODE_LOOK: Record<Mode, { icon: LucideIcon; gradient: string; text: string; dot: string; banner: string; bannerPos: string }> = {
-  BAX: { icon: SnowflakeIcon, gradient: "from-[#2f7bff] to-[#1d4fa8]", text: "text-bax", dot: "bg-bax", banner: "/assets/art/banner-bax-frostbeast.webp", bannerPos: "50% 35%" },
-  BAL: { icon: FlameIcon, gradient: "from-[#ff4d2e] to-[#a8301d]", text: "text-bal", dot: "bg-bal", banner: "/assets/art/banner-bal-surtur.webp", bannerPos: "70% 30%" },
-  BAI: { icon: InfinityIcon, gradient: "from-[#b23cff] to-[#74279f]", text: "text-bai", dot: "bg-bai", banner: "/assets/art/banner-bai-abi.webp", bannerPos: "50% 45%" },
+const MODE_LOOK: Record<
+  Mode,
+  { icon: LucideIcon; gradient: string; text: string; dot: string; chip: string; ring: string; tint: string; line: string; banner: string; bannerPos: string }
+> = {
+  BAX: {
+    icon: SnowflakeIcon,
+    gradient: "from-[#2f7bff] to-[#1d4fa8]",
+    text: "text-bax",
+    dot: "bg-bax",
+    chip: "bg-bax/15 text-bax ring-bax/30",
+    ring: "ring-bax/50",
+    tint: "from-bax/16",
+    line: "via-bax/70",
+    banner: "/assets/art/banner-bax-frostbeast.webp",
+    bannerPos: "50% 35%",
+  },
+  BAL: {
+    icon: FlameIcon,
+    gradient: "from-[#ff4d2e] to-[#a8301d]",
+    text: "text-bal",
+    dot: "bg-bal",
+    chip: "bg-bal/15 text-bal ring-bal/30",
+    ring: "ring-bal/50",
+    tint: "from-bal/16",
+    line: "via-bal/70",
+    banner: "/assets/art/banner-bal-surtur.webp",
+    bannerPos: "70% 30%",
+  },
+  BAI: {
+    icon: InfinityIcon,
+    gradient: "from-[#b23cff] to-[#74279f]",
+    text: "text-bai",
+    dot: "bg-bai",
+    chip: "bg-bai/15 text-bai ring-bai/30",
+    ring: "ring-bai/50",
+    tint: "from-bai/16",
+    line: "via-bai/70",
+    banner: "/assets/art/banner-bai-abi.webp",
+    bannerPos: "50% 45%",
+  },
 };
+
+/** Ícone do modo num quadradinho tingido com a cor dele (a cor fica só no acento). */
+function ModeChip({ mode, className }: { mode: Mode; className?: string }) {
+  const look = MODE_LOOK[mode];
+  const Icon = look.icon;
+  return (
+    <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-md ring-1 ring-inset", look.chip, className)}>
+      <Icon className="size-5" aria-hidden />
+    </span>
+  );
+}
 
 /** Arte do modo à direita, sumindo para a esquerda (máscara), atrás do texto. */
 function ModeBanner({ mode, from = "38%", muted = false }: { mode: Mode; from?: string; muted?: boolean }) {
@@ -43,8 +90,8 @@ function ModeBanner({ mode, from = "38%", muted = false }: { mode: Mode; from?: 
     <span
       aria-hidden
       className={cn(
-        "pointer-events-none absolute inset-y-0 right-0 -z-10 bg-cover bg-no-repeat [mask-image:linear-gradient(90deg,transparent,#000_60%)] transition-[filter,opacity] duration-300",
-        muted && "opacity-25 grayscale dark:opacity-55 dark:brightness-75",
+        "pointer-events-none absolute inset-y-0 right-0 -z-10 bg-cover bg-no-repeat [mask-image:linear-gradient(90deg,transparent,#000_70%)] transition-[filter,opacity] duration-300",
+        muted ? "opacity-15 grayscale dark:opacity-25" : "opacity-45 dark:opacity-60",
       )}
       style={{ left: from, backgroundImage: `url(${look.banner})`, backgroundPosition: look.bannerPos }}
     />
@@ -71,17 +118,18 @@ function mineMembers(vm: Vm, mode: Mode, day: number): StripMember[] {
 function ModeHeader({ mode, updated }: { mode: Mode; updated: boolean }) {
   const { t } = useTranslation("cycle");
   const look = MODE_LOOK[mode];
-  const Icon = look.icon;
   return (
-    <div className={cn("relative isolate flex min-h-[78px] items-center gap-3 overflow-hidden bg-linear-135 px-4 py-3 text-white", look.gradient)}>
-      <ModeBanner mode={mode} />
-      <Icon className="size-7 shrink-0 drop-shadow" aria-hidden />
-      <span className="leading-none [text-shadow:0_1px_3px_#0006]">
-        <span className="block font-heading text-[1.6rem]">{mode}</span>
-        <span className="text-xs font-medium opacity-90">{t(`todayView.modeShort.${mode}`)}</span>
+    // Superfície neutra com um leve tom do modo, a arte do chefe se apagando à esquerda e uma linha fina na cor do modo.
+    <div className={cn("relative isolate flex min-h-[72px] items-center gap-3 overflow-hidden bg-linear-to-r to-transparent px-4 py-3", look.tint)}>
+      <ModeBanner mode={mode} from="30%" />
+      <span aria-hidden className={cn("absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent to-transparent", look.line)} />
+      <ModeChip mode={mode} />
+      <span className="leading-none">
+        <span className="block font-heading text-[1.5rem] text-foreground">{mode}</span>
+        <span className="text-xs font-medium text-muted-foreground">{t(`todayView.modeShort.${mode}`)}</span>
       </span>
       {updated && (
-        <Badge className="ml-auto animate-pulse bg-white/20 text-white">
+        <Badge className={cn("ml-auto animate-pulse ring-1 ring-inset", look.chip)}>
           <SparklesIcon />
           {t("metaUpdatedShort")}
         </Badge>
@@ -208,8 +256,8 @@ function ModeCard({
               aria-selected={tab === i}
               onClick={() => setTab(i)}
               className={cn(
-                "h-[34px] shrink-0 rounded-md border px-3.5 text-[0.82rem] font-semibold whitespace-nowrap transition-colors",
-                tab === i ? "border-foreground bg-secondary text-foreground" : "border-border text-muted-foreground hover:text-foreground",
+                "h-[34px] shrink-0 rounded-md px-3.5 text-[0.82rem] font-semibold whitespace-nowrap transition-colors",
+                tab === i ? "bg-foreground/10 text-foreground ring-1 ring-inset ring-foreground/15" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
               )}
             >
               {i === 0 ? t("cycle:todayView.recommended") : (teamLabel(x.label, x.labelEn, lang) ?? t("cycle:todayView.option", { n: i + 1 }))}
@@ -221,8 +269,8 @@ function ModeCard({
             aria-selected={isMine}
             onClick={() => setTab(MINE)}
             className={cn(
-              "h-[34px] shrink-0 rounded-md border px-3.5 text-[0.82rem] font-semibold whitespace-nowrap transition-colors",
-              isMine ? "border-foreground bg-secondary text-foreground" : "border-border text-muted-foreground hover:text-foreground",
+              "h-[34px] shrink-0 rounded-md px-3.5 text-[0.82rem] font-semibold whitespace-nowrap transition-colors",
+              isMine ? "bg-foreground/10 text-foreground ring-1 ring-inset ring-foreground/15" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
             )}
           >
             {mine.length ? t("cycle:todayView.mineDone") : t("cycle:todayView.mine")}
@@ -362,7 +410,7 @@ function CalendarPanel({ vm, selected, onSelect }: { vm: Vm; selected: number; o
                 </Badge>
                 <span className="block truncate font-heading text-lg leading-tight">{ref.agent.name}</span>
               </span>
-              <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full bg-linear-135 text-white", MODE_LOOK[mode].gradient)}>
+              <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full ring-1 ring-inset", MODE_LOOK[mode].chip)}>
                 <PlayIcon className="size-3.5 fill-current" aria-hidden />
               </span>
             </Link>
@@ -440,14 +488,13 @@ function DayBar({ vm, selected, onSelect }: { vm: Vm; selected: number; onSelect
   );
 }
 
-/** Botões BAX/BAL do celular (um modo por vez), com o gradiente do modo no selecionado. */
+/** Botões BAX/BAL do celular (um modo por vez): o selecionado ganha o tom e o contorno da cor do modo. */
 function ModeToggle({ modes, value, onChange }: { modes: Mode[]; value: Mode; onChange: (m: Mode) => void }) {
   const { t } = useTranslation("cycle");
   return (
     <div role="tablist" aria-label={t("todayView.modeLabel")} className="grid auto-cols-fr grid-flow-col gap-2 lg:hidden">
       {modes.map((m) => {
         const look = MODE_LOOK[m];
-        const Icon = look.icon;
         const on = m === value;
         return (
           <button
@@ -457,15 +504,15 @@ function ModeToggle({ modes, value, onChange }: { modes: Mode[]; value: Mode; on
             aria-selected={on}
             onClick={() => onChange(m)}
             className={cn(
-              "relative isolate flex min-h-[66px] items-center gap-2.5 overflow-hidden rounded-md border px-3.5 text-left transition-colors active:scale-[0.98]",
-              on ? cn("border-white/30 bg-linear-135 text-white [text-shadow:0_1px_2px_#0005]", look.gradient) : "border-border bg-card text-muted-foreground",
+              "relative isolate flex min-h-[64px] items-center gap-2 overflow-hidden rounded-md bg-card px-2.5 text-left ring-1 transition-[box-shadow,background-color] duration-200 active:scale-[0.98]",
+              on ? cn("bg-linear-to-r to-transparent", look.tint, look.ring) : "ring-border",
             )}
           >
-            <ModeBanner mode={m} from="30%" muted={!on} />
-            <Icon className="size-6 shrink-0" aria-hidden />
-            <span className="leading-none">
-              <span className="block font-heading text-[1.6rem]">{m}</span>
-              <span className={cn("text-xs font-medium", on ? "text-white/85" : "text-muted-foreground")}>{t(`todayView.modeShort.${m}`)}</span>
+            <ModeBanner mode={m} from="35%" muted={!on} />
+            <ModeChip mode={m} className={cn("size-8 [&_svg]:size-4", !on && "bg-secondary text-muted-foreground ring-border")} />
+            <span className="min-w-0 leading-none">
+              <span className={cn("block font-heading text-[1.45rem]", on ? "text-foreground" : "text-muted-foreground")}>{m}</span>
+              <span className="block truncate text-xs font-medium text-muted-foreground">{t(`todayView.modeShort.${m}`)}</span>
             </span>
           </button>
         );

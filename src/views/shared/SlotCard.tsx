@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useTranslation } from "next-i18next/pages";
-import { CheckIcon, PlusIcon } from "lucide-react";
+import { CheckIcon, CrownIcon, PlusIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { BossEffect } from "@/models/domain/enums";
 import type { Ctp } from "@/models/domain/types";
@@ -17,17 +17,16 @@ const initials = (name: string) =>
     .join("")
     .toUpperCase();
 
-/** Faixa da posição no pé do cartão: azul nas laterais, dourada no líder (design system v2). */
-function PositionBar({ label, leader }: { label: string; leader?: boolean }) {
+/** Rótulo da posição acima do nome: discreto nas laterais, dourado com coroa no líder. */
+function PositionLabel({ label, leader }: { label: string; leader?: boolean }) {
   return (
     <span
       className={cn(
-        "block truncate px-1 py-1.5 text-[0.7rem] font-extrabold tracking-[0.06em] uppercase",
-        leader
-          ? "bg-gold text-gold-ink dark:bg-linear-to-b dark:from-[#ffe08a] dark:to-gold"
-          : "bg-[#dbe8fa] text-[#13335c] dark:bg-linear-to-b dark:from-[#24406bcc] dark:to-[#1a3052cc] dark:text-[#cfe6ff]",
+        "flex items-center justify-center gap-1 truncate text-[0.62rem] font-bold tracking-[0.14em] uppercase",
+        leader ? "text-gold" : "text-muted-foreground",
       )}
     >
+      {leader && <CrownIcon className="size-3 shrink-0" aria-hidden />}
       {label}
     </span>
   );
@@ -35,10 +34,11 @@ function PositionBar({ label, leader }: { label: string; leader?: boolean }) {
 
 const cardClass = (leader?: boolean) =>
   cn(
-    "group/slot relative flex w-full min-w-0 flex-col overflow-hidden rounded-md border text-center shadow-[var(--glass-hi),var(--shadow-card)] transition-transform duration-200",
+    "group/slot relative flex w-full min-w-0 flex-col overflow-hidden rounded-md bg-card text-center ring-1 transition-[transform,box-shadow] duration-200",
+    // Líder: contorno dourado fino e um brilho suave (no lugar da faixa dourada).
     leader
-      ? "border-gold bg-card shadow-[0_0_0_1px_var(--gold),0_10px_26px_-12px_color-mix(in_srgb,var(--gold)_60%,transparent),var(--glass-hi)]"
-      : "border-border bg-card",
+      ? "ring-gold/70 shadow-[0_10px_30px_-14px_color-mix(in_srgb,var(--gold)_65%,transparent),var(--glass-hi)]"
+      : "ring-border shadow-[var(--glass-hi),var(--shadow-card)]",
   );
 
 /**
@@ -76,13 +76,12 @@ export function SlotCard({
   if (!refItem) {
     const body = (
       <>
-        <span className="flex aspect-square items-center justify-center bg-deep/50 text-muted-foreground">
+        <span className="flex aspect-square items-center justify-center bg-foreground/[0.03] text-muted-foreground">
           <PlusIcon className="size-6" aria-hidden />
         </span>
-        <span className="truncate px-1.5 pt-2 font-heading text-lg leading-none">{t("cycle:todayView.pick")}</span>
-        <span className="pb-2 text-xs">&nbsp;</span>
-        <span className="block truncate bg-secondary px-1 py-1.5 text-[0.7rem] font-extrabold tracking-[0.06em] text-muted-foreground uppercase">
-          {slotLabel}
+        <span className="flex flex-col gap-1 px-1.5 pt-2 pb-2.5">
+          <PositionLabel label={slotLabel} leader={leader} />
+          <span className="truncate font-heading text-lg leading-none">{t("cycle:todayView.pick")}</span>
         </span>
       </>
     );
@@ -109,7 +108,7 @@ export function SlotCard({
 
   const content = (
     <>
-      <span className="relative block aspect-square overflow-hidden bg-deep/50">
+      <span className="relative block aspect-square overflow-hidden bg-foreground/[0.03]">
         {uniform.portrait ? (
           // eslint-disable-next-line @next/next/no-img-element -- retratos vêm do catálogo (Supabase), já no tamanho certo
           <img src={uniform.portrait} alt="" loading="lazy" decoding="async" className={cn("size-full object-cover", dim && "opacity-45 grayscale")} />
@@ -117,10 +116,10 @@ export function SlotCard({
           <span className="flex size-full items-center justify-center font-heading text-2xl text-muted-foreground">{initials(agent.name)}</span>
         )}
         {/* Sombra no pé da foto: os selos de baixo continuam legíveis em retratos claros. */}
-        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-b from-transparent to-black/50" />
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-transparent to-black/40" />
         {striker && (
           <Hint label={t("common:team.striker", { name: striker.agent.name })}>
-            <span className="absolute top-1.5 left-1.5 z-10 block size-8 overflow-hidden rounded-full bg-card ring-2 ring-striker sm:size-9">
+            <span className="absolute top-1.5 left-1.5 z-10 block size-8 overflow-hidden rounded-full bg-card shadow-md ring-2 ring-striker/90 sm:size-9">
               {striker.uniform.portrait && (
                 // eslint-disable-next-line @next/next/no-img-element -- idem
                 <img src={striker.uniform.portrait} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
@@ -129,7 +128,7 @@ export function SlotCard({
           </Hint>
         )}
         {damageDealer && (
-          <span className="absolute top-1.5 right-1.5 z-10 rounded-[4px] bg-striker px-1.5 py-0.5 text-[0.6rem] font-extrabold tracking-[0.06em] text-[#2a0d00] uppercase">
+          <span className="absolute top-1.5 right-1.5 z-10 rounded-full bg-striker/90 px-2 py-px text-[0.58rem] font-bold tracking-[0.08em] text-[#2a0d00] uppercase shadow-sm backdrop-blur-sm">
             {t("cycle:todayView.damage")}
           </span>
         )}
@@ -150,11 +149,11 @@ export function SlotCard({
           </span>
         )}
       </span>
-      <span className={cn("truncate px-1.5 pt-2 font-heading leading-[1.05]", leader ? "text-[1.22rem]" : "text-[1.12rem]", dim && "opacity-60")}>
-        {agent.name}
+      <span className="flex min-w-0 flex-col gap-1 px-1.5 pt-2 pb-2.5">
+        <PositionLabel label={slotLabel} leader={leader} />
+        <span className={cn("truncate font-heading leading-[1.05]", leader ? "text-[1.22rem]" : "text-[1.12rem]", dim && "opacity-60")}>{agent.name}</span>
+        <span className="truncate text-xs text-muted-foreground">{uniformLabel ?? t("cycle:todayView.defaultUniform")}</span>
       </span>
-      <span className="truncate px-1.5 pb-2 text-xs text-muted-foreground">{uniformLabel ?? t("cycle:todayView.defaultUniform")}</span>
-      <PositionBar label={slotLabel} leader={leader} />
     </>
   );
 
