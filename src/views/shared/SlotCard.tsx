@@ -119,7 +119,7 @@ export function SlotCard({
         <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-transparent to-black/40" />
         {striker && (
           <Hint label={t("common:team.striker", { name: striker.agent.name })}>
-            <span className="absolute top-1.5 left-1.5 z-10 block size-8 overflow-hidden rounded-full bg-card shadow-md ring-2 ring-striker/90 sm:size-9">
+            <span className="absolute top-1 left-1 z-10 block size-6 overflow-hidden rounded-full bg-card shadow-md ring-[1.5px] ring-striker/90 sm:top-1.5 sm:left-1.5 sm:size-9 sm:ring-2">
               {striker.uniform.portrait && (
                 // eslint-disable-next-line @next/next/no-img-element -- idem
                 <img src={striker.uniform.portrait} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
@@ -128,24 +128,24 @@ export function SlotCard({
           </Hint>
         )}
         {damageDealer && (
-          <span className="absolute top-1.5 right-1.5 z-10 rounded-full bg-striker/90 px-2 py-px text-[0.58rem] font-bold tracking-[0.08em] text-[#2a0d00] uppercase shadow-sm backdrop-blur-sm">
+          <span className="absolute top-1 right-1 z-10 rounded-full bg-striker/90 px-1.5 py-px text-[0.5rem] sm:top-1.5 sm:right-1.5 sm:px-2 sm:text-[0.58rem] font-bold tracking-[0.08em] text-[#2a0d00] uppercase shadow-sm backdrop-blur-sm">
             {t("cycle:todayView.damage")}
           </span>
         )}
-        {ctp && <CtpBadge ctp={ctp} size={leader ? "lg" : "md"} className="absolute bottom-1 left-1 z-10" />}
+        {ctp && <CtpBadge ctp={ctp} size={leader ? "slotLg" : "slot"} className="absolute bottom-1 left-1 z-10" />}
         {stunEffect && (
           <Hint label={t("common:season.stuns", { effect: t(`common:effects.${stunEffect}`) })}>
-            <span className="absolute right-1.5 bottom-1.5 z-10 flex size-6 overflow-hidden rounded-[4px] ring-2 ring-card">
-              <BossEffectIcon effect={stunEffect} className="size-6 rounded-none" />
+            <span className="absolute right-1 bottom-1 z-10 flex size-5 overflow-hidden rounded-[4px] ring-[1.5px] ring-card sm:right-1.5 sm:bottom-1.5 sm:size-6 sm:ring-2">
+              <BossEffectIcon effect={stunEffect} className="size-5 rounded-none sm:size-6" />
             </span>
           </Hint>
         )}
         {owned && !stunEffect && (
           <span
-            className="absolute right-1.5 bottom-1.5 z-10 flex size-5 items-center justify-center rounded-full bg-ok text-background ring-2 ring-card"
+            className="absolute right-1 bottom-1 z-10 flex size-4 items-center justify-center rounded-full bg-ok text-background ring-[1.5px] ring-card sm:right-1.5 sm:bottom-1.5 sm:size-5 sm:ring-2"
             aria-label={t("common:team.owned")}
           >
-            <CheckIcon className="size-3" />
+            <CheckIcon className="size-2.5 sm:size-3" strokeWidth={3} />
           </span>
         )}
       </span>
