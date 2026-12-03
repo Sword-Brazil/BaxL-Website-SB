@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/router";
 import { useTranslation } from "next-i18next/pages";
 import { AnimatePresence, motion, useReducedMotion, useSpring, useTransform } from "motion/react";
 import type { LucideIcon } from "lucide-react";
@@ -21,8 +22,8 @@ const SHOULDER = 10;
 const K = 0.5523;
 
 /**
- * Posição do círculo (em fração da largura) guardada fora do componente: cada página monta o seu
- * layout, então a barra nasce de novo a cada navegação e continua a animação de onde parou.
+ * Posição do círculo (em fração da largura) guardada fora do componente: a barra fica no _app e não
+ * é recriada ao navegar, mas some e volta (ex.: ao sair e entrar de novo) sem pular de lugar.
  */
 let lastPosition: number | null = null;
 
@@ -70,6 +71,17 @@ export function CurvedTabBar({ tabs, activeIndex, onMore }: { tabs: CurvedTab[];
   const [width, setWidth] = useState(0);
   // Toque: o círculo já vai para a aba tocada, antes de a próxima página carregar.
   const [pressed, setPressed] = useState<number | null>(null);
+  // A barra persiste entre páginas (_app): ao terminar (ou falhar) a navegação, vale a aba da URL.
+  const { events } = useRouter();
+  useEffect(() => {
+    const clear = () => setPressed(null);
+    events.on("routeChangeComplete", clear);
+    events.on("routeChangeError", clear);
+    return () => {
+      events.off("routeChangeComplete", clear);
+      events.off("routeChangeError", clear);
+    };
+  }, [events]);
   const active = pressed ?? activeIndex;
   const count = tabs.length + 1; // + "Mais"
   const target = active >= 0 ? (active + 0.5) / count : (lastPosition ?? 0.5);

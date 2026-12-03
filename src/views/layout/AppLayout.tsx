@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { motion } from "motion/react";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -28,6 +29,7 @@ import { useAuthViewModel } from "@/viewmodels/useAuthViewModel";
 import { MaintenanceScreen } from "@/views/status/MaintenanceScreen";
 import { BrandMark } from "./BrandMark";
 import { CurvedTabBar } from "./CurvedTabBar";
+import { FADE_UP_EASE } from "@/views/shared/FadeUp";
 import { CriticalErrorBanner } from "./CriticalErrorBanner";
 import { FontSizeMenu } from "./FontSizeMenu";
 import { SecurityNotices } from "./SecurityNotices";
@@ -242,7 +244,6 @@ export function AppLayout({ title, children, wide = false }: { title?: string; c
   // A tela de login nunca fica coberta: é por ela que o admin entra durante a manutenção.
   const maintenance = useCriticalErrorStore((s) => s.kind === "MAINTENANCE") && pathname !== "/entrar";
   const pageTitle = title ? `${title} · ${t("brand.name")}` : t("brand.title");
-  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <>
@@ -321,44 +322,21 @@ export function AppLayout({ title, children, wide = false }: { title?: string; c
           {maintenance ? (
             <MaintenanceScreen />
           ) : (
-            <>
+            // Transição de página: só o conteúdo entra com um fade curto de baixo para cima (o topo e o
+            // menu de baixo ficam parados). Não segura a navegação: a página nova já está montada.
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24, ease: FADE_UP_EASE }}
+            >
               <AdminMaintenanceBanner />
               <CriticalErrorBanner />
               <SecurityNotices />
               {children}
-            </>
+            </motion.div>
           )}
         </main>
         <SelectionsSyncDialog />
-        {isLoggedIn && (
-          <>
-            <CurvedTabBar
-              tabs={NAV.map(({ href, short, icon }) => ({ href, label: t(`nav.${short}`), icon }))}
-              activeIndex={NAV.findIndex(({ href }) => isNavActive(pathname, href))}
-              onMore={() => setMenuOpen(true)}
-            />
-            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-              {/* Desliza inteiro da esquerda ao abrir e volta para a esquerda ao fechar. */}
-              <SheetContent
-                side="left"
-                className="w-72 ease-out data-closed:duration-200 data-closed:slide-out-to-left! data-open:duration-300 data-open:slide-in-from-left!"
-              >
-                <SheetHeader>
-                  <SheetTitle className="sr-only">{t("nav.menu")}</SheetTitle>
-                  <BrandMark />
-                </SheetHeader>
-                <Separator />
-                <MobileNav pathname={pathname} />
-                <Separator />
-                <div className="flex items-center gap-1 px-4">
-                  <LanguageMenu />
-                  <FontSizeMenu />
-                  <ThemeToggle />
-                </div>
-              </SheetContent>
-            </Sheet>
-          </>
-        )}
 
         <footer className="border-t border-border py-6">
           <div className={cn("mx-auto flex flex-col gap-1 px-4 text-xs text-muted-foreground", wide ? "max-w-7xl" : "max-w-6xl")}>
@@ -380,6 +358,54 @@ export function AppLayout({ title, children, wide = false }: { title?: string; c
           </div>
         </footer>
       </div>
+    </>
+  );
+}
+
+/**
+ * Menu de baixo do celular (barra curva) e o painel "Mais". Fica no _app, fora das páginas: cada
+ * página monta o próprio AppLayout, e a barra recriada a cada navegação interrompia a animação.
+ */
+export function PersistentMobileNav() {
+  const { t } = useTranslation("common");
+  const { pathname, events } = useRouter();
+  const { isLoggedIn } = useAuthViewModel();
+  const maintenance = useCriticalErrorStore((s) => s.kind === "MAINTENANCE");
+  const [menuOpen, setMenuOpen] = useState(false);
+  // Fecha o painel quando a navegação termina (o toque num item já fecha; isto cobre o voltar do navegador).
+  useEffect(() => {
+    const close = () => setMenuOpen(false);
+    events.on("routeChangeComplete", close);
+    return () => events.off("routeChangeComplete", close);
+  }, [events]);
+  if (!isLoggedIn || maintenance || pathname === "/entrar") return null;
+  return (
+    <>
+      <CurvedTabBar
+        tabs={NAV.map(({ href, short, icon }) => ({ href, label: t(`nav.${short}`), icon }))}
+        activeIndex={NAV.findIndex(({ href }) => isNavActive(pathname, href))}
+        onMore={() => setMenuOpen(true)}
+      />
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        {/* Desliza inteiro da esquerda ao abrir e volta para a esquerda ao fechar. */}
+        <SheetContent
+          side="left"
+          className="w-72 ease-out data-closed:duration-200 data-closed:slide-out-to-left! data-open:duration-300 data-open:slide-in-from-left!"
+        >
+          <SheetHeader>
+            <SheetTitle className="sr-only">{t("nav.menu")}</SheetTitle>
+            <BrandMark />
+          </SheetHeader>
+          <Separator />
+          <MobileNav pathname={pathname} />
+          <Separator />
+          <div className="flex items-center gap-1 px-4">
+            <LanguageMenu />
+            <FontSizeMenu />
+            <ThemeToggle />
+          </div>
+        </SheetContent>
+      </Sheet>
     </>
   );
 }

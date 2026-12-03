@@ -12,6 +12,7 @@ import { APP_ERRORS, classifyError } from "@/models/domain/appErrors";
 import { useSelectionsStore } from "@/viewmodels/stores/selectionsStore";
 import { notifyErrorClient } from "@/viewmodels/useNotify";
 import { GlobalProgress } from "@/views/layout/GlobalProgress";
+import { PersistentMobileNav } from "@/views/layout/AppLayout";
 import { MotionConfig } from "motion/react";
 import { bodyFont, displayFont } from "@/styles/fonts";
 import { setZodLocale } from "@/lib/zodLocale";
@@ -90,6 +91,8 @@ function App({ Component, pageProps }: AppProps) {
           <TooltipProvider>
             <GlobalProgress />
             <Component {...pageProps} />
+            {/* Fora da página: não é recriado a cada navegação (a animação da barra não trava). */}
+            <PersistentMobileNav />
             <Toaster richColors closeButton position="top-center" />
           </TooltipProvider>
         </MotionConfig>
