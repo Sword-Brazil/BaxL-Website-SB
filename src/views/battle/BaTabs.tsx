@@ -17,7 +17,7 @@ export function BaTabs() {
   const { t } = useTranslation("common");
   const { pathname } = useRouter();
   return (
-    <nav aria-label={t("nav.battle")} className="mb-4 grid auto-cols-fr grid-flow-col gap-1 rounded-md bg-deep p-[3px] ring-1 ring-border lg:max-w-xl">
+    <nav aria-label={t("nav.battle")} className="mb-4 flex gap-0.5 rounded-md min-[400px]:gap-1 bg-deep p-[3px] ring-1 ring-border lg:max-w-xl">
       {BA_TABS.map((tab) => {
         const on = pathname === tab.href;
         return (
@@ -26,7 +26,9 @@ export function BaTabs() {
             href={tab.href}
             aria-current={on ? "page" : undefined}
             className={cn(
-              "flex min-h-[38px] items-center justify-center rounded-[5px] px-2 text-sm font-semibold whitespace-nowrap transition-colors",
+              // Cada aba ocupa a largura do próprio texto mais uma parte igual da sobra (flex: 1 1 auto):
+              // "Estatísticas", a mais longa, não encosta na borda. Abaixo de 400px a fonte diminui um pouco.
+              "flex min-h-[38px] flex-auto items-center justify-center rounded-[5px] px-2 text-[0.8rem] font-semibold whitespace-nowrap transition-colors min-[400px]:px-3 min-[400px]:text-sm",
               on ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
             )}
           >

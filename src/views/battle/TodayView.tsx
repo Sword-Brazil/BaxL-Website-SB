@@ -498,7 +498,7 @@ function DayPicker({ vm, selected, onSelect }: { vm: Vm; selected: number; onSel
                   onClick={() => onSelect(d.number)}
                   aria-current={on ? "date" : undefined}
                   aria-label={`${t("common:day", { number: d.number })}${today ? ` · ${t("cycle:today")}` : ""}${d.isBai ? " · BAI" : ""}`}
-                  className="relative flex h-12 w-10 flex-col items-center justify-center rounded-md leading-none"
+                  className="relative flex h-[52px] w-10 flex-col items-center justify-center gap-0.5 rounded-md leading-none"
                 >
                   {/* Pílula do dia escolhido: desliza de um dia para o outro. */}
                   {on && (
@@ -512,10 +512,11 @@ function DayPicker({ vm, selected, onSelect }: { vm: Vm; selected: number; onSel
                   <span className={cn("relative text-[0.6rem] lowercase", on ? "text-background/70" : "text-muted-foreground")}>
                     {today ? t("cycle:todayView.todayShort") : t(`common:weekdays.${d.weekday}`)}
                   </span>
-                  {/* Pontinho: hoje (azul) ou BAI (rosa), fora da pílula. */}
-                  {(today || d.isBai) && !on && (
-                    <span aria-hidden className={cn("absolute bottom-0.5 size-1 rounded-full", today ? "bg-energy" : "bg-bai")} />
-                  )}
+                  {/* Pontinho abaixo do texto: hoje (azul) ou BAI (rosa). O espaço existe em todos os dias, para alinhar. */}
+                  <span
+                    aria-hidden
+                    className={cn("relative mt-0.5 size-1 rounded-full", (today || d.isBai) && !on ? (today ? "bg-energy" : "bg-bai") : "bg-transparent")}
+                  />
                 </button>
               </li>
             );
