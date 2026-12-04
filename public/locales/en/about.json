@@ -60,7 +60,7 @@
         "4": "See all 28 days: opens the classic AB with the whole cycle.",
         "5": "Mode: on PC, BAX and BAL sit side by side; on phones, tap to switch.",
         "6": "Requirements (who can fight) and Stun with (the effect that stuns the boss this season).",
-        "7": "The team: Left, Leader and Right. The Striker is the round photo, the CTP is in the corner, Damage marks the damage dealer and ✓ means you own the character.",
+        "7": "The team: Left, Leader and Right. The Striker is the round photo, the CTP is in the corner and Damage marks the damage dealer. Color portrait: you own the character; black and white: you don't.",
         "8": "Recommended, alternatives and My team: switch teams without leaving the day.",
         "9": "See rotation: the damage dealer's skill order.",
         "10": "My team: opens the builder to build or edit your team for the day."
@@ -80,7 +80,7 @@
         "3": "Weeks: show only one week (S1 to S4) or all of them.",
         "4": "Export: download the cycle table (full, Meta only or only your teams) to share with the group.",
         "5": "Clear teams: deletes the teams you built (all or one mode). Roster and CTPs stay.",
-        "6": "Help: what the colors, the green check and the CTP icon on portraits mean.",
+        "6": "Help: what the colors, the black-and-white portraits and the CTP icon mean.",
         "7": "AB tabs: go back to Today (new AB) whenever you want."
       },
       "tips": {
@@ -103,7 +103,7 @@
       },
       "tips": {
         "1": "The leader with See rotation is the Damage Dealer: tap it to see how to use their skills.",
-        "2": "Green check on the name = you own the agent. Without it (and with a faded portrait), mark the agent in My roster.",
+        "2": "Color portrait = you own the agent. If it's black and white, mark the agent in My roster.",
         "3": "Missing the whole Meta? Use the Alternative or Apply suggestion in the builder."
       }
     },

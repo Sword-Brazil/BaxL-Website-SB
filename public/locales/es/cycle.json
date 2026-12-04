@@ -22,7 +22,7 @@
   "freeMode": "BAL modo libre",
   "legend": {
     "title": "Leyenda",
-    "owned": "Marca verde: tienes el agente (márcalo en Mi plantilla).",
+    "owned": "Retrato a color: tienes el personaje; en blanco y negro: no lo tienes (márcalo en Mi plantilla).",
     "dim": "Atenuado: no tienes el agente.",
     "ctp": "Icono en la esquina del retrato: CTP recomendado (en la Meta, solo el tipo).",
     "hero": "Marco azul: héroe. Rojo: villano.",
@@ -106,6 +106,12 @@
       "QUA": "miércoles"
     },
     "prevDay": "Día anterior",
-    "nextDay": "Día siguiente"
+    "nextDay": "Día siguiente",
+    "baiGuide": "Prioridad",
+    "baiGuideHint": "A quién usar en la BAI, en orden",
+    "priority": {
+      "solo": "Soladores",
+      "support": "Soportes"
+    }
   }
 }
