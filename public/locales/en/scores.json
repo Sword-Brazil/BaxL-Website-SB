@@ -5,7 +5,8 @@
     "text1": "Fill in each mode's score on the game day (the day turns at 12:00). Since BA resets every 28 days, each day and week is compared with the same day and week last month: green is up, red is down.",
     "text2": "Saved on this device and, if you sign in, in your account too. Only you can see your scores.",
     "text3": "On reset day (Thursday, Days 1, 8, 15 and 22), log twice: what you scored before 22:00 counts for the week that ends; after 22:00 the score restarts and counts for the new week.",
-    "text4": "Normal BA: no need to log it. It's worth 166,750 and 210,500, alternating on each week's BAX/BAL days (there's none on BAI days), and it's added to the total as soon as you log your BAX or BAL. On reset day it's played again, so it counts before and after 22:00."
+    "text4": "Normal BA: no need to log it. It's worth 166,750 and 210,500, alternating on each week's BAX/BAL days (there's none on BAI days), and it's added to the total as soon as you log your BAX or BAL. On reset day it's played again, so it counts before and after 22:00.",
+    "text5": "Rather not log every day? Under \"How to log\", pick \"By week\": you log only each week's total and see how it grew against the same week last month. You can export an image of the week or the month to share."
   },
   "locked": {
     "title": "Unlocks today at 22:00",
@@ -90,6 +91,52 @@
     "confirmAll": "Delete all your BAX, BAL and BAI scores?",
     "confirmMode": "Delete your {{mode}} scores?",
     "doneAll": "All your scores were deleted",
-    "doneMode": "{{mode}} scores deleted"
+    "doneMode": "{{mode}} scores deleted",
+    "weekly": "Weekly totals",
+    "confirmWeekly": "Delete all the weekly totals you logged? Your daily scores stay.",
+    "doneWeekly": "Weekly totals deleted"
+  },
+  "layout": {
+    "label": "How to log",
+    "daily": "By day",
+    "weekly": "By week",
+    "hint": {
+      "daily": "Every day and mode (BAX, BAL and BAI), with the day's team.",
+      "weekly": "Only each week's total, without filling in the days."
+    }
+  },
+  "weekly": {
+    "inProgress": "in progress",
+    "cards": {
+      "week": "Week {{n}}",
+      "lastWeek": "Last week",
+      "seasonFooter": "Sum of the weeks since {{date}}",
+      "best": "Best week",
+      "bestNone": "No week logged yet"
+    },
+    "entry": {
+      "title": "Week score",
+      "subtitle": "Pick the week and log your total for it (from Thursday 10 PM to the next Thursday 10 PM). Saves when you leave the field; clearing the number removes it.",
+      "week": "Week",
+      "points": "Week total",
+      "fromDays": "Sum of the days you logged: {{value}}. If you log the total, it is used instead."
+    },
+    "chart": {
+      "title": "Weekly progress",
+      "subtitle": "Each week against the same week last month (BA restarts every 28 days).",
+      "empty": "Log a week's total to see the charts.",
+      "fromDays": "sum of days"
+    },
+    "export": {
+      "weekButton": "Week image",
+      "seasonButton": "Month image",
+      "weekTitle": "Week score",
+      "seasonTitle": "Month score",
+      "text": "Preview the image, then download or share it.",
+      "download": "Download image",
+      "share": "Share",
+      "total": "Month total",
+      "footer": "Compared with the same week last month"
+    }
   }
 }

@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { SLOTS, type Mode, type SeasonId, type Slot } from "@/models/domain/enums";
 import { equipCtp, type CtpSlot } from "@/models/rules/ctpAssign";
-import { scoreKey, withoutScores, type ScoreMode, type ScorePhase } from "@/models/rules/scores";
+import { scoreKey, withoutScores, type ScoreMode, type ScorePhase, type ScoresLayout } from "@/models/rules/scores";
 import { emptySelections } from "@/models/rules/selections";
 import type { TeamKey, UserSelections, UserTeam } from "@/models/schemas/selections";
 
@@ -43,8 +43,12 @@ interface SelectionsState {
   setScore: (date: string, mode: ScoreMode, points: number | null, phase?: ScorePhase) => void;
   /** Temporada do jogo que valeu no ciclo que começa em `seasonStart` (Dia 1). */
   setScoreSeason: (seasonStart: string, season: SeasonId) => void;
-  /** Apaga as pontuações de um modo ou todas (com as temporadas anotadas). */
-  resetScores: (mode?: ScoreMode) => void;
+  /** Total de uma semana no modo semanal, pela data do dia do reset que a abre (null apaga). */
+  setWeeklyScore: (weekStart: string, points: number | null) => void;
+  /** Mostrar e anotar as pontuações por dia ou por semana. */
+  setScoresLayout: (layout: ScoresLayout) => void;
+  /** Apaga as pontuações de um modo, só os totais semanais ("WEEKLY") ou todas (com as temporadas anotadas). */
+  resetScores: (scope?: ScoreMode | "WEEKLY") => void;
   resetMode: (mode: Mode) => void;
   /** Apaga todas as equipes montadas (BAX, BAL e BAI); elenco, CTPs e nome ficam. */
   resetAllTeams: () => void;
@@ -163,9 +167,26 @@ export const useSelectionsStore = create<SelectionsState>()(
           doc.scoreSeasons?.[seasonStart] === season ? {} : { doc: touch(doc, { scoreSeasons: { ...doc.scoreSeasons, [seasonStart]: season } }) },
         ),
 
-      resetScores: (mode) =>
+      setWeeklyScore: (weekStart, points) =>
+        set(({ doc }) => {
+          const weeklyScores = { ...(doc.weeklyScores ?? {}) };
+          if (points === null) delete weeklyScores[weekStart];
+          else weeklyScores[weekStart] = points;
+          return { doc: touch(doc, { weeklyScores }) };
+        }),
+
+      setScoresLayout: (scoresLayout) => set(({ doc }) => (doc.scoresLayout === scoresLayout ? {} : { doc: touch(doc, { scoresLayout }) })),
+
+      resetScores: (scope) =>
         set(({ doc }) => ({
-          doc: touch(doc, mode ? { scores: withoutScores(doc.scores ?? {}, mode) } : { scores: {}, scoreSeasons: {} }),
+          doc: touch(
+            doc,
+            scope === "WEEKLY"
+              ? { weeklyScores: {} }
+              : scope
+                ? { scores: withoutScores(doc.scores ?? {}, scope) }
+                : { scores: {}, weeklyScores: {}, scoreSeasons: {} },
+          ),
         })),
 
       resetMode: (mode) =>

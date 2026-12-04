@@ -5,7 +5,8 @@
     "text1": "Preencha a pontuação de cada modo no dia de jogo (o dia vira às 12h). Como a BA reinicia a cada 28 dias, cada dia e semana é comparado com o mesmo dia e semana do mês anterior: verde cresceu, vermelho caiu.",
     "text2": "Fica salvo no aparelho e, se você entrar, também na sua conta. Só você vê as suas pontuações.",
     "text3": "No dia do reset (quinta, Dias 1, 8, 15 e 22), anote duas vezes: o que fez antes das 22h conta na semana que acaba; depois das 22h a pontuação recomeça e conta na semana nova.",
-    "text4": "BA normal: você não precisa anotar. Ela vale 166.750 e 210.500, alternando nos dias de BAX/BAL de cada semana (não existe nos dias de BAI), e entra sozinha no total assim que você anota a BAX ou a BAL. No dia do reset ela é refeita, então conta antes e depois das 22h."
+    "text4": "BA normal: você não precisa anotar. Ela vale 166.750 e 210.500, alternando nos dias de BAX/BAL de cada semana (não existe nos dias de BAI), e entra sozinha no total assim que você anota a BAX ou a BAL. No dia do reset ela é refeita, então conta antes e depois das 22h.",
+    "text5": "Prefere não anotar cada dia? Em \"Como anotar\", escolha \"Por semana\": você anota só o total de cada semana e vê a evolução contra a mesma semana do mês anterior. Dá para exportar a imagem da semana ou do mês para compartilhar."
   },
   "locked": {
     "title": "Libera hoje às 22h",
@@ -90,6 +91,52 @@
     "confirmAll": "Apagar todas as suas pontuações de BAX, BAL e BAI?",
     "confirmMode": "Apagar as suas pontuações de {{mode}}?",
     "doneAll": "Todas as suas pontuações foram apagadas",
-    "doneMode": "Pontuações de {{mode}} apagadas"
+    "doneMode": "Pontuações de {{mode}} apagadas",
+    "weekly": "Totais semanais",
+    "confirmWeekly": "Apagar todos os totais semanais que você anotou? As pontuações por dia ficam.",
+    "doneWeekly": "Totais semanais apagados"
+  },
+  "layout": {
+    "label": "Como anotar",
+    "daily": "Por dia",
+    "weekly": "Por semana",
+    "hint": {
+      "daily": "Cada dia e modo (BAX, BAL e BAI), com a equipe do dia.",
+      "weekly": "Só o total de cada semana, sem preencher os dias."
+    }
+  },
+  "weekly": {
+    "inProgress": "em andamento",
+    "cards": {
+      "week": "Semana {{n}}",
+      "lastWeek": "Semana anterior",
+      "seasonFooter": "Soma das semanas desde {{date}}",
+      "best": "Melhor semana",
+      "bestNone": "Nenhuma semana anotada ainda"
+    },
+    "entry": {
+      "title": "Pontuação da semana",
+      "subtitle": "Escolha a semana e anote o total que você fez nela (de quinta às 22h até a quinta seguinte às 22h). Salva ao sair do campo; apagar o número remove.",
+      "week": "Semana",
+      "points": "Total da semana",
+      "fromDays": "Soma dos dias que você anotou: {{value}}. Se anotar o total, ele passa a valer no lugar."
+    },
+    "chart": {
+      "title": "Evolução semanal",
+      "subtitle": "Cada semana contra a mesma semana do mês anterior (a BA reinicia a cada 28 dias).",
+      "empty": "Anote o total de uma semana para ver os gráficos.",
+      "fromDays": "soma dos dias"
+    },
+    "export": {
+      "weekButton": "Imagem da semana",
+      "seasonButton": "Imagem do mês",
+      "weekTitle": "Pontuação da semana",
+      "seasonTitle": "Pontuação do mês",
+      "text": "Veja como a imagem vai ficar e baixe ou compartilhe.",
+      "download": "Baixar imagem",
+      "share": "Compartilhar",
+      "total": "Total do mês",
+      "footer": "Comparado com a mesma semana do mês anterior"
+    }
   }
 }
