@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useTranslation } from "next-i18next/pages";
-import { CheckIcon, CrownIcon, PlusIcon } from "lucide-react";
+import { CrownIcon, PlusIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { BossEffect } from "@/models/domain/enums";
 import type { Ctp } from "@/models/domain/types";
@@ -139,14 +139,6 @@ export function SlotCard({
               <BossEffectIcon effect={stunEffect} className="size-5 rounded-none sm:size-6" />
             </span>
           </Hint>
-        )}
-        {owned && !stunEffect && (
-          <span
-            className="absolute right-1 bottom-1 z-10 flex size-4 items-center justify-center rounded-full bg-ok text-background ring-[1.5px] ring-card sm:right-1.5 sm:bottom-1.5 sm:size-5 sm:ring-2"
-            aria-label={t("common:team.owned")}
-          >
-            <CheckIcon className="size-2.5 sm:size-3" strokeWidth={3} />
-          </span>
         )}
       </span>
       <span className="flex min-w-0 flex-col gap-1 px-1.5 pt-2 pb-2.5">

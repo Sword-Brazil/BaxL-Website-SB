@@ -9,7 +9,7 @@
   },
   "clearFilters": "Limpiar filtros",
   "owned": "{{owned}} de {{total}} agentes",
-  "markAgent": "Marcar todos los uniformes",
+  "markAgent": "Marcar todos",
   "unmarkAgent": "Desmarcar",
   "empty": "Ningún agente encontrado.",
   "localNote": "Tus selecciones se guardan en este dispositivo. Entra en tu cuenta para sincronizar entre dispositivos.",
@@ -28,5 +28,6 @@
   "ctpTitle": "Equipar CTPs",
   "ctpDrop": "Arrastra o toca un CTP para equiparlo",
   "ctp2Optional": "CTP 2 (opcional, para alternar por día)",
-  "ctpArmed": "CTP seleccionado: toca uno de tus personajes para equiparlo."
+  "ctpArmed": "CTP seleccionado: toca uno de tus personajes para equiparlo.",
+  "uniformsOwned": "{{owned}} de {{total}} uniformes"
 }

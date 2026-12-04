@@ -22,7 +22,7 @@
   "freeMode": "BAL modo livre",
   "legend": {
     "title": "Legenda",
-    "owned": "Marca verde: você possui o agente (marque em Meu elenco).",
+    "owned": "Retrato colorido: você tem o personagem; em preto e branco: não tem (marque em Meu elenco).",
     "dim": "Apagado: você não possui o agente.",
     "ctp": "Ícone no canto do retrato: CTP recomendado (na Meta, só o tipo).",
     "hero": "Moldura azul: herói. Vermelha: vilão.",
@@ -106,6 +106,13 @@
       "QUA": "quarta"
     },
     "prevDay": "Dia anterior",
-    "nextDay": "Próximo dia"
+    "nextDay": "Próximo dia",
+    "baiGuide": "Quem usar",
+    "baiGuideHint": "Soladores, líderes e suportes da BAI",
+    "priority": {
+      "soloers": "Soladores",
+      "leaders": "Líderes",
+      "supports": "Suportes"
+    }
   }
 }

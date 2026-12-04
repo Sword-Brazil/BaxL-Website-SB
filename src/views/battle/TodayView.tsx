@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useTranslation } from "next-i18next/pages";
-import { CalendarDaysIcon, ChevronLeftIcon, ChevronRightIcon, ClipboardCopyIcon, CrownIcon, FlameIcon, InfinityIcon, PencilIcon, PlayIcon, RotateCwIcon, SnowflakeIcon, SparklesIcon, SwordsIcon } from "lucide-react";
+import { CalendarDaysIcon, ChevronLeftIcon, ChevronRightIcon, ClipboardCopyIcon, CrownIcon, FlameIcon, InfinityIcon, ListOrderedIcon, PencilIcon, PlayIcon, RotateCwIcon, SnowflakeIcon, SparklesIcon, SwordsIcon } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,7 @@ import { BossEffectBadge } from "@/views/shared/BossEffect";
 import { QueryState } from "@/views/shared/QueryState";
 import { RestrictionBadges } from "@/views/shared/RestrictionBadges";
 import { FadeUp, FadeUpItem } from "@/views/shared/FadeUp";
+import { CtpBadge } from "@/views/shared/CtpBadge";
 import { SlotCard } from "@/views/shared/SlotCard";
 import { DuoBadge, rotationHref, type StripMember } from "@/views/shared/TeamStrip";
 
@@ -313,6 +314,108 @@ function ModeCard({
               </Button>
             )}
           </div>
+        </FadeUp>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Ao lado do card nos dias de BAI (só um modo): a ordem de prioridade da aliança para soladores e
+ * suportes, os chefes (quando cadastrados) e como funciona a BAI. Ocupa a coluna que a BAX/BAL usaria.
+ */
+function BaiSidePanel({ vm }: { vm: Vm }) {
+  const { t } = useTranslation(["cycle", "common"]);
+  const lang = useContentLang();
+  const bai = vm.bai;
+  // Soladores: os causadores de dano das equipes da BAI (Recomendada primeiro). A lista "solo" da
+  // prioridade é a do Líder; os suportes ficam sem os que já aparecem como soladores.
+  const soloers = [...new Set((bai?.metaTeams ?? []).flatMap((team) => team.members.filter((m) => m.isDamageDealer).map((m) => m.uniformId)))];
+  const ctpOf = (uniformId: string) =>
+    [...(bai?.priority.support ?? []), ...(bai?.priority.solo ?? [])].find((p) => p.uniformId === uniformId)?.ctpId ??
+    bai?.metaTeams.flatMap((team) => team.members).find((m) => m.uniformId === uniformId)?.ctpId ??
+    null;
+  const ranked = (items: { rank: number; uniformId: string }[]) => [...items].sort((x, y) => x.rank - y.rank).map((p) => p.uniformId);
+  const leaders = ranked(bai?.priority.solo ?? []).filter((id) => !soloers.includes(id));
+  const supports = ranked(bai?.priority.support ?? []).filter((id) => !soloers.includes(id) && !leaders.includes(id));
+  const lists = (
+    [
+      ["soloers", soloers],
+      ["leaders", leaders],
+      ["supports", supports],
+    ] as const
+  )
+    .map(([role, ids]) => ({
+      role,
+      items: ids.flatMap((uniformId) => {
+        const ref = vm.catalog.uniformById(uniformId);
+        return ref ? [{ ref, ctpId: ctpOf(uniformId) }] : [];
+      }),
+    }))
+    .filter((l) => l.items.length);
+  return (
+    <section aria-label={t("cycle:todayView.baiGuide")} className="glass flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card">
+      <FadeUp order={0} delay={0.12}>
+        <div className={cn("relative isolate flex min-h-[72px] items-center gap-3 overflow-hidden bg-linear-to-r to-transparent px-4 py-3", MODE_LOOK.BAI.tint)}>
+          <span aria-hidden className={cn("absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent to-transparent", MODE_LOOK.BAI.line)} />
+          <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-md ring-1 ring-inset", MODE_LOOK.BAI.chip)}>
+            <ListOrderedIcon className="size-5" aria-hidden />
+          </span>
+          <span className="leading-none">
+            <span className="block font-heading text-[1.5rem] text-foreground">{t("cycle:todayView.baiGuide")}</span>
+            <span className="text-xs font-medium text-muted-foreground">{t("cycle:todayView.baiGuideHint")}</span>
+          </span>
+        </div>
+      </FadeUp>
+      <div className="flex flex-col gap-4 p-4">
+        {lists.map(({ role, items }, li) => (
+          <FadeUp key={role} order={1 + li} delay={0.12} className="flex flex-col gap-2">
+            <p className="text-[0.7rem] font-extrabold tracking-[0.08em] text-muted-foreground uppercase">{t(`cycle:todayView.priority.${role}`)}</p>
+            <ol className="grid grid-cols-4 gap-2 sm:grid-cols-5 lg:grid-cols-4 xl:grid-cols-5">
+              {items.map(({ ref, ctpId }) => {
+                const missing = vm.hasRoster && !vm.isOwned(ref.uniform.id);
+                return (
+                  <li key={ref.uniform.id} className="flex min-w-0 flex-col gap-1" title={ref.agent.name}>
+                    <span className="relative block aspect-square overflow-hidden rounded-md bg-foreground/[0.03] ring-1 ring-border">
+                      {ref.uniform.portrait && (
+                        // eslint-disable-next-line @next/next/no-img-element -- retrato do catálogo
+                        <img src={ref.uniform.portrait} alt="" loading="lazy" decoding="async" className={cn("size-full object-cover", missing && "opacity-45 grayscale")} />
+                      )}
+                      {ctpId && <CtpBadge ctp={vm.catalog.ctpById(ctpId)} size="xs" className="absolute right-0.5 bottom-0.5" />}
+                    </span>
+                    <span className={cn("truncate text-center font-heading text-sm leading-tight", missing && "opacity-60")}>{ref.agent.name}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </FadeUp>
+        ))}
+        {!!bai?.bosses.length && (
+          <FadeUp order={4} delay={0.12} className="flex flex-col gap-2">
+            <p className="text-[0.7rem] font-extrabold tracking-[0.08em] text-muted-foreground uppercase">{t("cycle:bai.bosses")}</p>
+            <ol className="flex flex-col gap-2">
+              {bai.bosses.map((b) => (
+                <li key={b.id} className="flex items-center gap-3 rounded-md border border-border bg-secondary p-2">
+                  {b.imagePath && (
+                    // eslint-disable-next-line @next/next/no-img-element -- imagem do chefe (catálogo)
+                    <img src={b.imagePath} alt="" loading="lazy" decoding="async" className="size-10 rounded-md object-cover" />
+                  )}
+                  <span className="min-w-0">
+                    <span className="block font-heading text-base leading-tight">
+                      {b.position}. {pickLang(b.name, b.nameEn, lang)}
+                    </span>
+                    {b.tips && <span className="block text-xs text-muted-foreground">{b.tips}</span>}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </FadeUp>
+        )}
+        <FadeUp order={5} delay={0.12}>
+          <p className="flex items-start gap-1.5 rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground">
+            <SwordsIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+            {t("cycle:bai.text")}
+          </p>
         </FadeUp>
       </div>
     </section>
@@ -615,21 +718,16 @@ export function TodayView() {
                   {t("cycle:todayView.rosterHint")}
                 </p>
               )}
-              {/* Um modo só (BAI): no tamanho de um card de BAX/BAL, centralizado (na largura toda, os retratos ficavam enormes). */}
-              <div className={cn("grid gap-4", modes.length > 1 ? "lg:grid-cols-2" : "w-full lg:mx-auto lg:max-w-[540px]")}>
+              {/* Dois colunas no PC: BAX e BAL, ou (BAI) o card no tamanho de um card de BAX/BAL e a prioridade ao lado. */}
+              <div className="grid gap-4 lg:grid-cols-2">
                 {modes.map((m) => (
                   // No celular, trocar de modo remonta o card (a key muda) e a sequência de entrada roda de novo.
                   <div key={`${m}-${m === shownMode}`} className={cn("min-w-0", m !== shownMode && "hidden lg:block")}>
                     <ModeCard key={`${day.number}-${m}`} vm={vm} day={day} mode={m} headerDesktopOnly={modes.length > 1} updated={isUpdated(m)} delay={modes.indexOf(m) * 0.12} />
                   </div>
                 ))}
+                {day.isBai && <BaiSidePanel vm={vm} />}
               </div>
-              {day.isBai && (
-                <p className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
-                  <SwordsIcon className="size-4" aria-hidden />
-                  {t("cycle:bai.text")}
-                </p>
-              )}
             </div>
           </div>
         )}

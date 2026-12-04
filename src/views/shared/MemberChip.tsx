@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useTranslation } from "next-i18next/pages";
-import { CheckIcon, ChevronRightIcon, CrownIcon, SwordIcon, ZapIcon } from "lucide-react";
+import { ChevronRightIcon, CrownIcon, SwordIcon, ZapIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ctpColor } from "@/models/domain/ctpColors";
@@ -172,18 +172,8 @@ export function MemberChip({
           </Hint>
         )}
       </div>
-      {/* Posse fica junto do nome: as quinas do cartão e da foto já têm Striker, Causador de Dano e CTP. */}
+      {/* Posse: o retrato fica colorido (tem) ou em preto e branco (não tem), sem selo. */}
       <span className={cn("mt-0.5 flex w-full min-w-0 items-center justify-center gap-0.5 leading-tight font-semibold", leader ? "text-xs sm:text-sm" : "text-xs")}>
-        {owned && (
-          <Hint label={t("team.owned")}>
-            <span
-              className="flex size-3.5 shrink-0 items-center justify-center rounded-full bg-brazil-green text-background"
-              aria-label={t("team.owned")}
-            >
-              <CheckIcon className="size-2.5" />
-            </span>
-          </Hint>
-        )}
         <span className="min-w-0 truncate">{agent.name}</span>
       </span>
       {/* Sem traje cadastrado a linha fica vazia, para os três cartões manterem a mesma altura. */}

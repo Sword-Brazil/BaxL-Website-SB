@@ -14,26 +14,6 @@
   }
 }
 
-@keyframes roster-ctp-glow {
-  0%, 100% { opacity: 0; }
-  50% { opacity: 1; }
-}
-
-.roster-ctp-neon {
-  position: relative;
-  border-radius: 0.75rem;
-  box-shadow: 0 0 5px 1px color-mix(in srgb, var(--ctp-neon) 65%, transparent), 0 0 11px 2px color-mix(in srgb, var(--ctp-neon) 35%, transparent);
-}
-.roster-ctp-neon::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  box-shadow: 0 0 7px 1px color-mix(in srgb, var(--ctp-neon) 72%, transparent), 0 0 15px 3px color-mix(in srgb, var(--ctp-neon) 42%, transparent);
-  animation: roster-ctp-glow 3.6s ease-in-out infinite;
-}
-
 /* Efeitos de qualidade do CTP (CtpQualityFx): só opacidade e transform, poucas camadas. */
 @keyframes ctp-twinkle {
   0%, 100% { opacity: 0; }
@@ -51,11 +31,6 @@
 .ctp-spin { animation: ctp-spin 36s linear infinite; will-change: transform; }
 .ctp-galaxy-in { animation: ctp-galaxy-in 2.4s ease-out 0.8s both; }
 
-.roster-ctp-card[data-variant="panel"] {
-  clip-path: none;
-  border-radius: 0.75rem;
-}
-
 /* Sites da aliança: o "núcleo" pulsando dos logos do Catálogo de Artefatos e do Simulador de Cartas. */
 @keyframes site-hex-pulse {
   0%, 100% { stroke-opacity: 0.5; }
@@ -64,7 +39,6 @@
 .site-hex-core { animation: site-hex-pulse 3s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .roster-ctp-neon::after { animation: none; opacity: 0; }
   .site-hex-core { animation: none; }
 }
 @import "tw-animate-css";
