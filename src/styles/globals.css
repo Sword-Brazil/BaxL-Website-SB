@@ -73,50 +73,63 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design system "MFF / Sword Brazil".
- * Base aço-azulado industrial, energia ciano (lâmina da espada), faíscas laranja,
- * detalhe verde/amarelo do Brasil. Cores por alinhamento e por qualidade de CTP.
- * Só tokens: os componentes são os do shadcn/ui.
+ * Design system v2 da Sword Brasil (pacote "sword-brasil-design-system", aprovado pela liderança)
+ * mesclado com o shadcn/ui do site: fundo escuro com manchas azuis, superfícies de vidro, cantos de
+ * 6px, acento azul (--acc) e uma cor por modo. Os nomes do shadcn (--primary, --card…) e os de
+ * domínio (--energy, --spark…) continuam os mesmos; só os valores vêm do pacote novo.
  */
 
-/* ---------- Tema claro ---------- */
+/* ---------- Tema claro (pacote: data-theme="claro") ---------- */
 :root {
-  --background: oklch(0.97 0.006 230);
-  --foreground: oklch(0.2 0.025 245);
-  --card: oklch(0.995 0.003 230);
-  --card-foreground: oklch(0.2 0.025 245);
-  --popover: oklch(0.995 0.003 230);
-  --popover-foreground: oklch(0.2 0.025 245);
-  --primary: oklch(0.53 0.13 215);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.92 0.015 230);
-  --secondary-foreground: oklch(0.25 0.03 245);
-  --muted: oklch(0.93 0.01 230);
-  --muted-foreground: oklch(0.47 0.025 245);
-  --accent: oklch(0.9 0.04 205);
-  --accent-foreground: oklch(0.25 0.04 230);
-  --destructive: oklch(0.58 0.22 27);
-  --border: oklch(0.86 0.015 230);
-  --input: oklch(0.86 0.015 230);
-  --ring: oklch(0.62 0.13 210);
-  --chart-1: oklch(0.62 0.13 210);
-  --chart-2: oklch(0.7 0.17 55);
-  --chart-3: oklch(0.6 0.15 150);
-  --chart-4: oklch(0.55 0.2 300);
-  --chart-5: oklch(0.6 0.2 25);
-  --radius: 0.5rem;
-  --sidebar: oklch(0.95 0.008 230);
-  --sidebar-foreground: oklch(0.2 0.025 245);
-  --sidebar-primary: oklch(0.53 0.13 215);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.9 0.04 205);
-  --sidebar-accent-foreground: oklch(0.25 0.04 230);
-  --sidebar-border: oklch(0.86 0.015 230);
-  --sidebar-ring: oklch(0.62 0.13 210);
+  --bg-page: #f4f5f8;
+  --deep: #e8ebf1;
+  --background: #f4f5f8;
+  --foreground: #14171f;
+  --card: color-mix(in srgb, #ffffff 70%, transparent);
+  --card-foreground: #14171f;
+  --popover: color-mix(in srgb, #ffffff 94%, transparent);
+  --popover-foreground: #14171f;
+  --primary: #1f6fd1;
+  --primary-foreground: #ffffff;
+  --secondary: color-mix(in srgb, #eef1f8 72%, transparent);
+  --secondary-foreground: #14171f;
+  --muted: color-mix(in srgb, #e3e7ef 70%, transparent);
+  --muted-foreground: #646c7d;
+  --accent: color-mix(in srgb, #1f6fd1 10%, transparent);
+  --accent-foreground: #14171f;
+  --destructive: #c5283d;
+  --border: #0f1a3324;
+  --input: #0f1a332e;
+  --ring: #1f6fd1;
+  --chart-1: #1f6fd1;
+  --chart-2: #e0682a;
+  --chart-3: #14833f;
+  --chart-4: #7a5cd6;
+  --chart-5: #c5283d;
+  --radius: 6px;
+  --sidebar: #e8ebf1;
+  --sidebar-foreground: #14171f;
+  --sidebar-primary: #1f6fd1;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: color-mix(in srgb, #1f6fd1 10%, transparent);
+  --sidebar-accent-foreground: #14171f;
+  --sidebar-border: #0f1a3324;
+  --sidebar-ring: #1f6fd1;
+
+  /* Ação e destaque */
+  --go-from: #4aa3ff;
+  --go-to: #1f6fd1;
+  --go-ink: #ffffff;
+  --gold: #b98500;
+  --gold-ink: #ffffff;
+  --striker: #d06a00;
+  --ok: #14833f;
+  --warn: #9a6a00;
+  --bad: #c5283d;
 
   /* Domínio MFF */
-  --energy: oklch(0.51 0.14 210);
-  --spark: oklch(0.55 0.18 50);
+  --energy: #1f6fd1;
+  --spark: #d06a00;
   --brazil-green: oklch(0.52 0.16 150);
   --brazil-yellow: oklch(0.8 0.16 95);
   --hero: oklch(0.52 0.17 255);
@@ -125,11 +138,20 @@
   --ctp-normal: oklch(0.55 0.04 240);
   --ctp-mighty: oklch(0.52 0.2 300);
   --ctp-brilliant: oklch(0.54 0.16 80);
-  /* Modos da Batalha de Aliança, como no jogo: BAX azul, BAL laranja, BAI vermelho */
-  --mode-bax: oklch(0.53 0.17 252);
-  --mode-bal: oklch(0.6 0.18 48);
-  --mode-bai: oklch(0.54 0.21 25);
-  --glow: oklch(0.6 0.14 210 / 0.18);
+  /* Modos: BAX azul, BAL laranja, BAI rosa (cores do pacote) */
+  --mode-bax: #118dc9;
+  --mode-bal: #e0682a;
+  --mode-bai: #d23c74;
+  --mode-zumbi: #4d8f1c;
+  --mode-bom: #138f8a;
+  --glow: color-mix(in srgb, #1f6fd1 16%, transparent);
+
+  /* Vidro e sombra */
+  --glass-hi: inset 0 1px 0 #ffffffcc;
+  --shadow-card: 0 8px 20px -14px #0f1a3340;
+  --blur: blur(18px) saturate(150%);
+  --blur-sheet: blur(28px) saturate(160%);
+  --blob-opacity: 0.55;
 
   /* Séries de gráfico (paleta categórica validada para daltonismo; ordem fixa) */
   --series-1: #2a78d6;
@@ -154,40 +176,52 @@
 
 /* ---------- Tema escuro (padrão) ---------- */
 .dark {
-  --background: oklch(0.16 0.02 240);
-  --foreground: oklch(0.94 0.012 215);
-  --card: oklch(0.2 0.025 238);
-  --card-foreground: oklch(0.94 0.012 215);
-  --popover: oklch(0.21 0.026 238);
-  --popover-foreground: oklch(0.94 0.012 215);
-  --primary: oklch(0.8 0.13 205);
-  --primary-foreground: oklch(0.17 0.03 240);
-  --secondary: oklch(0.27 0.03 235);
-  --secondary-foreground: oklch(0.92 0.015 215);
-  --muted: oklch(0.25 0.025 238);
-  --muted-foreground: oklch(0.72 0.025 220);
-  --accent: oklch(0.3 0.05 215);
-  --accent-foreground: oklch(0.95 0.02 205);
-  --destructive: oklch(0.66 0.2 25);
-  --border: oklch(0.8 0.08 210 / 16%);
-  --input: oklch(0.8 0.08 210 / 20%);
-  --ring: oklch(0.8 0.13 205);
-  --chart-1: oklch(0.8 0.13 205);
-  --chart-2: oklch(0.75 0.17 55);
-  --chart-3: oklch(0.7 0.15 150);
-  --chart-4: oklch(0.68 0.18 300);
-  --chart-5: oklch(0.68 0.19 25);
-  --sidebar: oklch(0.18 0.022 240);
-  --sidebar-foreground: oklch(0.94 0.012 215);
-  --sidebar-primary: oklch(0.8 0.13 205);
-  --sidebar-primary-foreground: oklch(0.17 0.03 240);
-  --sidebar-accent: oklch(0.27 0.04 220);
-  --sidebar-accent-foreground: oklch(0.95 0.02 205);
-  --sidebar-border: oklch(0.8 0.08 210 / 14%);
-  --sidebar-ring: oklch(0.8 0.13 205);
+  --bg-page: #07090d;
+  --deep: #0a0d12;
+  --background: #0e1117;
+  --foreground: #f2f4f8;
+  --card: color-mix(in srgb, #1c2333 62%, transparent);
+  --card-foreground: #f2f4f8;
+  --popover: color-mix(in srgb, #151b27 92%, transparent);
+  --popover-foreground: #f2f4f8;
+  --primary: #5fb4ff;
+  --primary-foreground: #04121f;
+  --secondary: color-mix(in srgb, #2a3348 58%, transparent);
+  --secondary-foreground: #f2f4f8;
+  --muted: color-mix(in srgb, #2a3348 45%, transparent);
+  --muted-foreground: #8f97a8;
+  --accent: color-mix(in srgb, #5fb4ff 14%, transparent);
+  --accent-foreground: #f2f4f8;
+  --destructive: #ff6b78;
+  --border: #ffffff1c;
+  --input: #ffffff24;
+  --ring: #5fb4ff;
+  --chart-1: #5fb4ff;
+  --chart-2: #ffa063;
+  --chart-3: #4fd88a;
+  --chart-4: #b89cff;
+  --chart-5: #ff6b78;
+  --sidebar: #0a0d12;
+  --sidebar-foreground: #f2f4f8;
+  --sidebar-primary: #5fb4ff;
+  --sidebar-primary-foreground: #04121f;
+  --sidebar-accent: color-mix(in srgb, #5fb4ff 14%, transparent);
+  --sidebar-accent-foreground: #f2f4f8;
+  --sidebar-border: #ffffff1c;
+  --sidebar-ring: #5fb4ff;
 
-  --energy: oklch(0.82 0.13 205);
-  --spark: oklch(0.75 0.17 55);
+  --go-from: #8fd0ff;
+  --go-to: #3d8bff;
+  --go-ink: #04121f;
+  --gold: #f5c84b;
+  --gold-ink: #1d1500;
+  --striker: #ff9a2e;
+  --ok: #4fd88a;
+  --warn: #f5c84b;
+  --bad: #ff6b78;
+
+  --energy: #5fb4ff;
+  --spark: #ff9a2e;
   --brazil-green: oklch(0.7 0.17 150);
   --brazil-yellow: oklch(0.86 0.16 95);
   --hero: oklch(0.7 0.15 250);
@@ -196,10 +230,16 @@
   --ctp-normal: oklch(0.72 0.04 230);
   --ctp-mighty: oklch(0.7 0.18 305);
   --ctp-brilliant: oklch(0.84 0.15 85);
-  --mode-bax: oklch(0.7 0.16 250);
-  --mode-bal: oklch(0.76 0.17 52);
-  --mode-bai: oklch(0.66 0.21 24);
-  --glow: oklch(0.82 0.13 205 / 0.22);
+  --mode-bax: #5fd0ff;
+  --mode-bal: #ffa063;
+  --mode-bai: #ff7aa8;
+  --mode-zumbi: #9be15d;
+  --mode-bom: #4fd6d0;
+  --glow: color-mix(in srgb, #5fb4ff 22%, transparent);
+
+  --glass-hi: inset 0 1px 0 #ffffff14;
+  --shadow-card: 0 8px 20px -14px #000c;
+  --blob-opacity: 1;
 
   --series-1: #3987e5;
   --series-2: #d95926;
@@ -253,13 +293,14 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  /* Pacote v2: 6px em tudo (cards, botões, campos, chips); só círculos são redondos. */
+  --radius-sm: 4px;
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
 
   /* Tokens de domínio como cores utilitárias: bg-hero, text-villain, border-ctp-brilliant… */
   --color-energy: var(--energy);
@@ -275,6 +316,15 @@
   --color-bax: var(--mode-bax);
   --color-bal: var(--mode-bal);
   --color-bai: var(--mode-bai);
+  --color-zumbi: var(--mode-zumbi);
+  --color-bom: var(--mode-bom);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-striker: var(--striker);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-deep: var(--deep);
   --color-series-1: var(--series-1);
   --color-series-2: var(--series-2);
   --color-series-3: var(--series-3);
@@ -293,6 +343,10 @@
  * navegador: no Chrome, scrollbar-width/color desligam o ::-webkit-scrollbar.
  */
 :root {
+  /* Altura do menu de baixo do celular (design system v2). */
+  --tabbar: 62px;
+  /* Quanto o círculo da aba ativa sobe acima da barra (CurvedTabBar). */
+  --tabbar-rise: 22px;
   --scrollbar-size: 6px;
   --scrollbar-slim: 4px;
   --scrollbar-thumb: color-mix(in oklch, var(--energy) 45%, transparent);
@@ -360,13 +414,38 @@
   }
 }
 
-/* Canto chanfrado no estilo dos painéis do MFF. */
+/*
+ * Antigo canto chanfrado: no design system v2 todo canto é de 6px. A classe continua para não mexer
+ * em cada tela; o !important vence o `rounded-none` que acompanhava o chanfro.
+ */
 @utility chamfer {
-  clip-path: polygon(0.75rem 0, 100% 0, 100% calc(100% - 0.75rem), calc(100% - 0.75rem) 100%, 0 100%, 0 0.75rem);
+  border-radius: var(--radius) !important;
+  overflow: hidden;
 }
 
 @utility chamfer-sm {
-  clip-path: polygon(0.4rem 0, 100% 0, 100% calc(100% - 0.4rem), calc(100% - 0.4rem) 100%, 0 100%, 0 0.4rem);
+  border-radius: var(--radius) !important;
+  overflow: hidden;
+}
+
+/* Vidro do pacote v2: desfoque só em superfícies grandes (itens repetidos ficam sem, pelo celular). */
+@utility glass {
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  box-shadow: var(--glass-hi), var(--shadow-card);
+}
+
+@utility glass-sheet {
+  backdrop-filter: var(--blur-sheet);
+  -webkit-backdrop-filter: var(--blur-sheet);
+  box-shadow: var(--glass-hi), 0 18px 50px -20px #000a;
+}
+
+/* Botão principal do pacote: gradiente azul, brilho de 1px no topo e reflexo ao passar o mouse. */
+@utility btn-go {
+  background-image: linear-gradient(135deg, var(--go-from), var(--go-to));
+  color: var(--go-ink);
+  box-shadow: 0 8px 22px -10px var(--go-to), inset 0 1px 0 #ffffff66;
 }
 
 /* Borda com brilho de energia. */
@@ -382,6 +461,9 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Texto do v2: Plus Jakarta Sans 500, altura 1.45. */
+    font-weight: 500;
+    line-height: 1.45;
   }
   /*
    * Fundo fixo numa camada própria: `background-attachment: fixed` repintava a página inteira a
@@ -390,12 +472,25 @@
   body::before {
     content: "";
     position: fixed;
-    inset: 0;
+    inset: -6%;
     z-index: -1;
     pointer-events: none;
-    background-image:
-      radial-gradient(60rem 30rem at 50% -10rem, var(--glow), transparent 70%),
-      linear-gradient(to bottom, transparent, color-mix(in oklch, var(--background) 85%, black));
+    opacity: var(--blob-opacity);
+    background:
+      radial-gradient(42% 34% at 10% 6%, color-mix(in srgb, var(--mode-bax) 16%, transparent), transparent 70%),
+      radial-gradient(40% 32% at 92% 20%, color-mix(in srgb, #3d7bff 12%, transparent), transparent 70%),
+      radial-gradient(46% 38% at 70% 78%, color-mix(in srgb, #2f6bff 9%, transparent), transparent 70%),
+      radial-gradient(42% 36% at 6% 92%, color-mix(in srgb, var(--mode-bax) 7%, transparent), transparent 70%),
+      /* Arte da atualização atual do jogo, bem fraca: um véu da cor do fundo por cima (pacote v2). */
+      linear-gradient(color-mix(in srgb, var(--bg-page) 93%, transparent), color-mix(in srgb, var(--bg-page) 96%, transparent)),
+      url("/assets/art/keyart-12.4.webp") center top / auto 170% no-repeat,
+      var(--bg-page);
+    filter: blur(5px);
+  }
+  /* Foco visível do pacote: contorno de 2px na cor de acento. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -415,8 +510,21 @@
   h1,
   h2,
   h3 {
-    @apply font-heading tracking-wide;
+    @apply font-heading font-extrabold;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
     text-wrap: balance;
+  }
+  /* Corte "Display" da Big Shoulders em títulos, nomes e números. */
+  h1,
+  h2,
+  h3,
+  .font-heading {
+    font-variation-settings: "opsz" 72;
+  }
+  /* Sem peso explícito, a fonte de títulos vem em 800 (como no pacote); font-bold etc. ainda valem. */
+  .font-heading {
+    font-weight: 800;
   }
   /* Evita uma palavra sozinha na última linha de parágrafos e descrições. */
   p,

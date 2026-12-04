@@ -61,5 +61,51 @@
     "mine": "My teams only",
     "subtitleMine": "My teams per day · {{week}} · Sword Brazil",
     "noMine": "No team built"
+  },
+  "todayView": {
+    "pick": "Choose",
+    "damage": "Damage",
+    "defaultUniform": "Default uniform",
+    "needs": "Requirements",
+    "effect": "Stun with",
+    "noRestriction": "No restriction",
+    "allReleased": "All agents allowed",
+    "recommended": "Recommended",
+    "option": "Option {{n}}",
+    "mine": "My team",
+    "mineDone": "My team ✓",
+    "seeRotation": "See {{name}}'s rotation",
+    "rotation": "{{name}}'s rotation",
+    "buildMine": "My team",
+    "editMine": "Edit my team",
+    "rosterLink": "Mark your roster",
+    "rosterHint": "to see which teams you can build.",
+    "dayLabel": "Day {{n}}",
+    "backToday": "Back to today",
+    "turnsIn": "Next day in",
+    "dayOf": "Day {{day}} of 28 · Week {{week}}",
+    "rotationsOfDay": "Today's rotations",
+    "fullCycle": "See all 28 days",
+    "teams": "{{mode}} teams",
+    "modeLabel": "Mode",
+    "todayShort": "today",
+    "missing": "You don't have: {{names}}",
+    "haveAll": "You have all three characters",
+    "modeShort": {
+      "BAX": "Extreme Battle",
+      "BAL": "Legend Battle",
+      "BAI": "Infinite Battle"
+    },
+    "weekdayFull": {
+      "QUI": "Thursday",
+      "SEX": "Friday",
+      "SÁB": "Saturday",
+      "DOM": "Sunday",
+      "SEG": "Monday",
+      "TER": "Tuesday",
+      "QUA": "Wednesday"
+    },
+    "prevDay": "Previous day",
+    "nextDay": "Next day"
   }
 }

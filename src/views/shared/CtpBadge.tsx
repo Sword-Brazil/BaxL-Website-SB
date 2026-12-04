@@ -14,14 +14,15 @@ export function CtpBadge({
   className,
 }: {
   ctp: Ctp | null;
-  size?: "xs" | "sm" | "md" | "lg";
+  /** "slot"/"slotLg": nos cards de personagem, menor no celular para não cobrir o retrato. */
+  size?: "xs" | "sm" | "md" | "lg" | "slot" | "slotLg";
   className?: string;
 }) {
   const { ctpTypeName, ctpName } = useCtpNames();
   if (!ctp) return null;
   const name = ctpTypeName(ctp);
   const label = ctpName(ctp);
-  const dim = { xs: "size-5", sm: "size-6", md: "size-8", lg: "size-9" }[size];
+  const dim = { xs: "size-5", sm: "size-6", md: "size-8", lg: "size-9", slot: "size-6 sm:size-8", slotLg: "size-7 sm:size-9" }[size];
   return (
     <Tooltip>
       <TooltipTrigger asChild>

@@ -1,10 +1,11 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { motion } from "motion/react";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useTranslation } from "next-i18next/pages";
 import { useTheme } from "next-themes";
-import { BellIcon, CircleHelpIcon, CloudCheckIcon, HammerIcon, LanguagesIcon, LayoutGridIcon, LogInIcon, LogOutIcon, MenuIcon, MoonIcon, ShieldIcon, SunIcon, UserRoundIcon } from "lucide-react";
+import { BarChart3Icon, BellIcon, CircleHelpIcon, CloudCheckIcon, HammerIcon, LanguagesIcon, LayoutGridIcon, LogInIcon, LogOutIcon, MoonIcon, NotebookPenIcon, RotateCwIcon, ShieldIcon, SunIcon, SwordsIcon, UserRoundIcon, UsersRoundIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -20,13 +21,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, navigationMenuTriggerStyle } from "@/components/ui/navigation-menu";
 import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { isBaPath } from "@/views/battle/BaTabs";
 import { displayName } from "@/models/domain/types";
 import { useCriticalErrorStore } from "@/viewmodels/stores/criticalErrorStore";
 import { useAuthViewModel } from "@/viewmodels/useAuthViewModel";
 import { MaintenanceScreen } from "@/views/status/MaintenanceScreen";
 import { BrandMark } from "./BrandMark";
+import { CurvedTabBar } from "./CurvedTabBar";
+import { FADE_UP_EASE } from "@/views/shared/FadeUp";
 import { CriticalErrorBanner } from "./CriticalErrorBanner";
+import { StartPageMenu } from "./StartPageMenu";
 import { FontSizeMenu } from "./FontSizeMenu";
 import { SecurityNotices } from "./SecurityNotices";
 import { NicknameMenu } from "./NicknameMenu";
@@ -36,20 +41,24 @@ import { useQuery } from "@tanstack/react-query";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { pushApi } from "@/models/api/push";
 
-const NAV = [
-  { href: "/", key: "battle" },
-  { href: "/meu-elenco", key: "roster" },
-  { href: "/rotacoes", key: "rotations" },
-  { href: "/estatisticas", key: "stats" },
-  { href: "/minhas-pontuacoes", key: "scores" },
-] as const;
+/**
+ * Menu principal do design system v2: BA (com as abas Hoje · 28 dias · Pontos · Estatísticas),
+ * Meu elenco e Rotações. No PC fica no topo (a partir de 900px); no celular, no menu de baixo.
+ */
+const NAV: { href: string; key: string; short: string; icon: LucideIcon }[] = [
+  { href: "/", key: "battle", short: "ba", icon: SwordsIcon },
+  { href: "/meu-elenco", key: "roster", short: "rosterShort", icon: UsersRoundIcon },
+  { href: "/rotacoes", key: "rotations", short: "rotations", icon: RotateCwIcon },
+];
 
-/** Menu ☰ do celular: inclui a Administração para administradores (no PC ela fica no menu da conta). */
+/** Painel "Mais" do celular: todas as telas, inclusive a Administração para administradores. */
 function MobileNav({ pathname }: { pathname: string }) {
   const { t } = useTranslation("common");
   const { isAdmin } = useAuthViewModel();
   const items = [
     ...NAV,
+    { href: "/estatisticas", key: "stats" } as const,
+    { href: "/minhas-pontuacoes", key: "scores" } as const,
     { href: "/sites-da-alianca", key: "sites" } as const,
     { href: "/notificacoes", key: "notifications" } as const,
     { href: "/sobre", key: "about" } as const,
@@ -63,13 +72,16 @@ function MobileNav({ pathname }: { pathname: string }) {
             asChild
             variant={isActive(pathname, item.href) ? "secondary" : "ghost"}
             size="touch"
-            className="justify-start font-heading tracking-wider uppercase"
+            className="justify-start font-semibold"
           >
             <Link href={item.href}>
               {item.key === "admin" && <ShieldIcon data-icon="inline-start" />}
               {item.key === "about" && <CircleHelpIcon data-icon="inline-start" />}
               {item.key === "notifications" && <BellIcon data-icon="inline-start" />}
               {item.key === "sites" && <LayoutGridIcon data-icon="inline-start" />}
+              {item.key === "stats" && <BarChart3Icon data-icon="inline-start" />}
+              {item.key === "scores" && <NotebookPenIcon data-icon="inline-start" />}
+              {"icon" in item && <item.icon data-icon="inline-start" />}
               {t(`nav.${item.key}`)}
             </Link>
           </Button>
@@ -82,6 +94,10 @@ function MobileNav({ pathname }: { pathname: string }) {
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
+
+/** Item do menu principal ativo: a BA vale para as quatro abas dela. */
+const isNavActive = (pathname: string, href: string) => (href === "/" ? isBaPath(pathname) : isActive(pathname, href));
+
 
 function LanguageMenu({ className }: { className?: string }) {
   const { t } = useTranslation("common");
@@ -166,6 +182,8 @@ function AccountMenu() {
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <StartPageMenu />
+        <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href="/sobre">
             <CircleHelpIcon />
@@ -238,53 +256,30 @@ export function AppLayout({ title, children, wide = false }: { title?: string; c
         <meta property="og:title" content={pageTitle} />
         <meta property="og:image" content="/brand/og-logo.jpg" />
       </Head>
-      <div className="flex min-h-dvh flex-col">
-        <header className="sticky top-0 z-40 border-b border-energy/15 bg-background/95">
-          <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
-            {isLoggedIn && (
-              <Sheet>
-                <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon-touch" className="xl:hidden" aria-label={t("nav.menu")}>
-                    <MenuIcon className="size-6" />
-                  </Button>
-                </SheetTrigger>
-                {/* Desliza inteiro da esquerda ao abrir e volta para a esquerda ao fechar. */}
-                <SheetContent
-                  side="left"
-                  className="w-72 ease-out data-closed:duration-200 data-closed:slide-out-to-left! data-open:duration-300 data-open:slide-in-from-left!"
-                >
-                  <SheetHeader>
-                    <SheetTitle className="sr-only">{t("nav.menu")}</SheetTitle>
-                    <BrandMark />
-                  </SheetHeader>
-                  <Separator />
-                  <MobileNav pathname={pathname} />
-                  <Separator />
-                  <div className="flex items-center gap-1 px-4">
-                    <LanguageMenu />
-                    <FontSizeMenu />
-                    <ThemeToggle />
-                  </div>
-                </SheetContent>
-              </Sheet>
-            )}
-
+      {/* Com o menu de baixo (celular, logado), a página reserva o espaço dele no fim. */}
+      <div className={cn("flex min-h-dvh flex-col", isLoggedIn && "pb-[calc(var(--tabbar)+var(--tabbar-rise)+env(safe-area-inset-bottom))] min-[900px]:pb-0")}>
+        {/* Topo do v2: translúcido com desfoque e uma linha em gradiente que acende no meio. */}
+        <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-[14px] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-linear-to-r after:from-transparent after:via-energy/45 after:to-transparent">
+          <div className={cn("mx-auto flex h-16 items-center gap-3 px-4", wide ? "max-w-7xl" : "max-w-6xl")}>
             <BrandMark compact={isLoggedIn} />
 
             {isLoggedIn && (
-              <NavigationMenu viewport={false} className="ml-4 hidden xl:flex">
+              <NavigationMenu viewport={false} className="ml-4 hidden min-[900px]:flex">
                 <NavigationMenuList>
                   {NAV.map((item) => (
                     <NavigationMenuItem key={item.href}>
                       <NavigationMenuLink
                         asChild
-                        active={isActive(pathname, item.href)}
+                        active={isNavActive(pathname, item.href)}
                         className={cn(
                           navigationMenuTriggerStyle(),
-                          "font-heading tracking-wider uppercase data-active:text-energy",
+                          "font-semibold text-muted-foreground hover:text-foreground data-active:bg-transparent data-active:text-foreground data-active:[&_svg]:text-energy",
                         )}
                       >
-                        <Link href={item.href}>{t(`nav.${item.key}`)}</Link>
+                        <Link href={item.href} className="flex-row gap-2">
+                          <item.icon className="size-4" aria-hidden />
+                          {t(`nav.${item.key}`)}
+                        </Link>
                       </NavigationMenuLink>
                     </NavigationMenuItem>
                   ))}
@@ -330,19 +325,25 @@ export function AppLayout({ title, children, wide = false }: { title?: string; c
           {maintenance ? (
             <MaintenanceScreen />
           ) : (
-            <>
+            // Transição de página: só o conteúdo entra com um fade curto de baixo para cima (o topo e o
+            // menu de baixo ficam parados). Não segura a navegação: a página nova já está montada.
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24, ease: FADE_UP_EASE }}
+            >
               <AdminMaintenanceBanner />
               <CriticalErrorBanner />
               <SecurityNotices />
               {children}
-            </>
+            </motion.div>
           )}
         </main>
         <SelectionsSyncDialog />
 
-        <footer className="border-t border-energy/10 py-6">
-          <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 text-xs text-muted-foreground">
-            <p className="font-heading tracking-wider text-energy/80 uppercase">{t("footer.alliance")}</p>
+        <footer className="border-t border-border py-6">
+          <div className={cn("mx-auto flex flex-col gap-1 px-4 text-xs text-muted-foreground", wide ? "max-w-7xl" : "max-w-6xl")}>
+            <p className="text-[0.7rem] font-extrabold tracking-[0.08em] text-muted-foreground uppercase">{t("footer.alliance")}</p>
             <p>{t("footer.disclaimer")}</p>
             <p>{t("footer.credit")}</p>
             {isLoggedIn && (
@@ -360,6 +361,54 @@ export function AppLayout({ title, children, wide = false }: { title?: string; c
           </div>
         </footer>
       </div>
+    </>
+  );
+}
+
+/**
+ * Menu de baixo do celular (barra curva) e o painel "Mais". Fica no _app, fora das páginas: cada
+ * página monta o próprio AppLayout, e a barra recriada a cada navegação interrompia a animação.
+ */
+export function PersistentMobileNav() {
+  const { t } = useTranslation("common");
+  const { pathname, events } = useRouter();
+  const { isLoggedIn } = useAuthViewModel();
+  const maintenance = useCriticalErrorStore((s) => s.kind === "MAINTENANCE");
+  const [menuOpen, setMenuOpen] = useState(false);
+  // Fecha o painel quando a navegação termina (o toque num item já fecha; isto cobre o voltar do navegador).
+  useEffect(() => {
+    const close = () => setMenuOpen(false);
+    events.on("routeChangeComplete", close);
+    return () => events.off("routeChangeComplete", close);
+  }, [events]);
+  if (!isLoggedIn || maintenance || pathname === "/entrar") return null;
+  return (
+    <>
+      <CurvedTabBar
+        tabs={NAV.map(({ href, short, icon }) => ({ href, label: t(`nav.${short}`), icon }))}
+        activeIndex={NAV.findIndex(({ href }) => isNavActive(pathname, href))}
+        onMore={() => setMenuOpen(true)}
+      />
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        {/* Desliza inteiro da esquerda ao abrir e volta para a esquerda ao fechar. */}
+        <SheetContent
+          side="left"
+          className="w-72 ease-out data-closed:duration-200 data-closed:slide-out-to-left! data-open:duration-300 data-open:slide-in-from-left!"
+        >
+          <SheetHeader>
+            <SheetTitle className="sr-only">{t("nav.menu")}</SheetTitle>
+            <BrandMark />
+          </SheetHeader>
+          <Separator />
+          <MobileNav pathname={pathname} />
+          <Separator />
+          <div className="flex items-center gap-1 px-4">
+            <LanguageMenu />
+            <FontSizeMenu />
+            <ThemeToggle />
+          </div>
+        </SheetContent>
+      </Sheet>
     </>
   );
 }
