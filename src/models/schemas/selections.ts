@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { BATTLE_DAY_NUMBERS, SEASONS, SLOTS } from "@/models/domain/enums";
-import { MAX_SCORE, SCORE_KEY_RE } from "@/models/rules/scores";
+import { MAX_SCORE, SCORES_LAYOUTS, SCORE_KEY_RE, WEEK_KEY_RE } from "@/models/rules/scores";
 import { idSchema } from "./common";
 import { VALIDATION } from "./messages";
 
@@ -63,6 +63,16 @@ export const UserSelectionsSchema = z.object({
     .record(z.string().regex(SCORE_KEY_RE), z.number().int().min(0).max(MAX_SCORE))
     .refine((s) => Object.keys(s).length <= 5000)
     .optional(),
+  /**
+   * Modo semanal: total de cada semana pela data do dia do reset que a abre ("AAAA-MM-DD"), para quem
+   * prefere anotar só a semana em vez de cada dia.
+   */
+  weeklyScores: z
+    .record(z.string().regex(WEEK_KEY_RE), z.number().int().min(0).max(MAX_SCORE))
+    .refine((s) => Object.keys(s).length <= 500)
+    .optional(),
+  /** Como a tela de pontuações mostra e pede os pontos: por dia ou por semana. */
+  scoresLayout: z.enum(SCORES_LAYOUTS).optional(),
   /**
    * Temporada do jogo (par de efeitos) de cada ciclo de 28 dias com pontuação, pela data do Dia 1.
    * A administração troca a temporada sem guardar histórico; aqui fica a que valia em cada ciclo.

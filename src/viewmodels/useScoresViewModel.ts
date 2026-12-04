@@ -20,8 +20,15 @@ import {
   seasonTotal,
   seasonWeeks,
   seasonsWithScores,
+  seasonsWithWeekly,
+  weekPoints,
+  weekStarts,
+  weeklySeason,
+  weeklySummary,
+  weeklyTotal,
   type ScoreMode,
   type ScorePhase,
+  type ScoresLayout,
 } from "@/models/rules/scores";
 import { useSelectionsStore } from "./stores/selectionsStore";
 import { useBattleClockViewModel } from "./useBattleClockViewModel";
@@ -36,14 +43,19 @@ import { useCatalogViewModel } from "./useCatalogViewModel";
 export function useScoresViewModel() {
   const { clock, settings, season: gameSeason, isLoading: clockLoading, isError, refetch } = useBattleClockViewModel();
   const catalog = useCatalogViewModel();
-  const { doc, hydrated, setScore, setScoreSeason } = useSelectionsStore();
+  const { doc, hydrated, setScore, setScoreSeason, setWeeklyScore, setScoresLayout } = useSelectionsStore();
   const [selected, setSelected] = useState<string | null>(null);
+  const [selectedWeek, setSelectedWeek] = useState<string | null>(null);
   /** Temporada dos gráficos (data do Dia 1); null = a atual. */
   const [seasonChoice, setSeason] = useState<string | null>(null);
 
 
   // Sem useMemo: o React Compiler memoriza os cálculos abaixo.
   const scores = doc.scores ?? {};
+  const weekly = doc.weeklyScores ?? {};
+  /** Por dia (cada dia e modo) ou por semana (só o total de cada semana). */
+  const layout: ScoresLayout = doc.scoresLayout ?? "daily";
+  const beforeReset = !!clock?.beforeWeeklyReset;
   const anchor = settings ? brtDateKey(settings.cycleAnchor) : null;
   const today = clock ? brtDateKey(clock.dayStart) : null;
   const now = clock ? Date.parse(clock.now) : null;
@@ -78,8 +90,13 @@ export function useScoresViewModel() {
   const current = today && anchor ? gameDayOf(today, anchor) : null;
   // No dia do reset, antes das 22h, os cartões ainda mostram a semana e a temporada que acabam.
   const summary = anchor && today ? scoreSummary(scores, anchor, today, !!clock?.beforeWeeklyReset) : null;
-  const seasons = anchor && today ? seasonsWithScores(scores, anchor, today) : [];
+  const seasons = anchor && today ? (layout === "weekly" ? seasonsWithWeekly(weekly, scores, anchor, today) : seasonsWithScores(scores, anchor, today)) : [];
   const season = seasonChoice && seasons.includes(seasonChoice) ? seasonChoice : (summary?.counted.seasonStart ?? null);
+
+  // Modo semanal: semanas que dá para anotar (a que está contando primeiro) e as 4 da temporada escolhida.
+  const weekList = anchor && today ? weekStarts(anchor, today, beforeReset) : [];
+  const week = selectedWeek && weekList.includes(selectedWeek) ? selectedWeek : (weekList[0] ?? null);
+  const weeklyWeeks = anchor && today && season ? weeklySeason(weekly, scores, anchor, season, today, beforeReset) : [];
   // Cada dia e semana da temporada escolhida contra o mesmo dia e semana da anterior.
   const days = anchor && today && season ? seasonDays(scores, anchor, season, today) : [];
   const weeks = anchor && today && season ? seasonWeeks(scores, anchor, season, today) : [];
@@ -159,6 +176,32 @@ export function useScoresViewModel() {
     summary,
     history,
     current,
+    nickname: doc.nickname ?? "",
+    layout,
+    setLayout: setScoresLayout,
+    weekly: {
+      /** Semanas que dá para anotar, a que está contando primeiro (data do dia do reset que a abre). */
+      weeks: weekList,
+      week,
+      setWeek: setSelectedWeek,
+      /** Total da semana (anotado ou soma dos dias) e de onde veio. */
+      pointsOf: (start: string) => (anchor && today ? weekPoints(weekly, scores, anchor, start, today) : { points: null, source: null }),
+      /** O total anotado (null se a semana usa a soma dos dias ou está vazia). */
+      typedOf: (start: string) => weekly[start] ?? null,
+      setPoints: (start: string, points: number | null) => {
+        if (!locked && weekList.includes(start)) setWeeklyScore(start, points);
+      },
+      /** Semana do ciclo (1–4) e temporada de uma semana. */
+      infoOf: (start: string) => (anchor ? gameDayOf(start, anchor) : null),
+      /** Uma semana (de qualquer temporada) contra a mesma semana do mês anterior. */
+      weekOf: (start: string) =>
+        anchor && today
+          ? (weeklySeason(weekly, scores, anchor, gameDayOf(start, anchor).seasonStart, today, beforeReset).find((w) => w.start === start) ?? null)
+          : null,
+      seasonWeeks: weeklyWeeks,
+      total: weeklyTotal(weeklyWeeks),
+      summary: anchor && today ? weeklySummary(weekly, scores, anchor, today, beforeReset) : null,
+    },
   };
 }
 

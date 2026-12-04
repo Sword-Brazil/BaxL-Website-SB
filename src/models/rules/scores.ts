@@ -347,3 +347,143 @@ export function parsePoints(input: string): number | null {
   const n = Number(digits);
   return n <= MAX_SCORE ? n : null;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Modo semanal: quem não quer anotar cada dia anota só o total de cada semana (do reset de quinta
+// às 22h até o próximo). A chave é a data do dia do reset que abre a semana ("2026-10-22"). Uma
+// semana sem total anotado usa a soma dos dias, se houver.
+
+/** Jeito de anotar: um valor por dia e modo, ou um total por semana. */
+export const SCORES_LAYOUTS = ["daily", "weekly"] as const;
+export type ScoresLayout = (typeof SCORES_LAYOUTS)[number];
+
+export const WEEK_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Primeiro dia da semana do ciclo de uma data. */
+export const weekStartOf = (date: string, anchorDate: string) => {
+  const day = gameDayOf(date, anchorDate);
+  return addDays(day.seasonStart, (day.week - 1) * WEEK_LENGTH);
+};
+
+/**
+ * Semanas que dá para anotar, da mais recente para a mais antiga: da primeira contada até a que está
+ * contando agora (no dia do reset, antes das 22h, ainda é a que acaba).
+ */
+export function weekStarts(anchorDate: string, today: string, beforeReset = false): string[] {
+  const until = beforeReset && isResetDay(gameDayOf(today, anchorDate)) ? addDays(today, -1) : today;
+  const last = weekStartOf(until, anchorDate);
+  const first = weekStartOf(SCORES_FIRST_DATE, anchorDate);
+  const n = Math.floor(diffDays(last, first) / WEEK_LENGTH);
+  return n < 0 ? [] : Array.from({ length: n + 1 }, (_, i) => addDays(last, -i * WEEK_LENGTH));
+}
+
+export interface WeekPoints {
+  points: number | null;
+  /** De onde veio: o total anotado da semana, a soma dos dias anotados ou nada. */
+  source: "weekly" | "daily" | null;
+}
+
+/** Pontos de uma semana: o total anotado ou, sem ele, a soma dos dias (até hoje). */
+export function weekPoints(
+  weekly: Record<string, number>,
+  scores: Record<string, number>,
+  anchorDate: string,
+  start: string,
+  today: string,
+): WeekPoints {
+  if (weekly[start] !== undefined) return { points: weekly[start], source: "weekly" };
+  if (start > today) return { points: null, source: null };
+  const end = addDays(start, WEEK_LENGTH - 1);
+  const points = sumPeriod(scores, anchorDate, start, today < end ? today : end, addDays(end, 1) <= today);
+  return points === null ? { points: null, source: null } : { points, source: "daily" };
+}
+
+export interface WeeklyWeek extends Comparison {
+  week: number;
+  start: string;
+  end: string;
+  source: WeekPoints["source"];
+  /** Semana que ainda está contando. */
+  partial: boolean;
+  future: boolean;
+}
+
+/**
+ * As 4 semanas de uma temporada no modo semanal, cada uma contra a mesma semana do mês anterior
+ * (28 dias antes), com o total de cada uma (anotado ou soma dos dias).
+ */
+export function weeklySeason(
+  weekly: Record<string, number>,
+  scores: Record<string, number>,
+  anchorDate: string,
+  seasonStart: string,
+  today: string,
+  beforeReset = false,
+): WeeklyWeek[] {
+  const counting = weekStarts(anchorDate, today, beforeReset)[0] ?? null;
+  return Array.from({ length: CYCLE_LENGTH / WEEK_LENGTH }, (_, i) => {
+    const start = addDays(seasonStart, i * WEEK_LENGTH);
+    const future = counting === null || start > counting;
+    const current = future ? { points: null, source: null } : weekPoints(weekly, scores, anchorDate, start, today);
+    const previous = weekPoints(weekly, scores, anchorDate, previousSeasonDate(start), today);
+    return {
+      week: i + 1,
+      start,
+      end: addDays(start, WEEK_LENGTH - 1),
+      source: current.source,
+      partial: start === counting,
+      future,
+      ...compare(current.points, previous.points),
+    };
+  });
+}
+
+/** Temporadas (Dia 1) com algum total semanal ou pontuação, mais a atual, da mais recente para a mais antiga. */
+export function seasonsWithWeekly(weekly: Record<string, number>, scores: Record<string, number>, anchorDate: string, today: string): string[] {
+  const starts = new Set(seasonsWithScores(scores, anchorDate, today));
+  for (const start of Object.keys(weekly)) starts.add(gameDayOf(start, anchorDate).seasonStart);
+  return [...starts].filter((s) => s <= today).sort().reverse();
+}
+
+export interface WeeklySummary {
+  /** Semana que está contando agora contra a mesma do mês anterior. */
+  week: WeeklyWeek | null;
+  /** Semana anterior (já fechada) contra a mesma do mês anterior. */
+  lastWeek: WeeklyWeek | null;
+  /** Temporada da semana atual: soma das semanas até agora contra as mesmas do mês anterior. */
+  season: Comparison;
+  seasonStart: string;
+  /** Melhor semana já anotada. */
+  best: { start: string; week: number; points: number } | null;
+}
+
+export function weeklySummary(
+  weekly: Record<string, number>,
+  scores: Record<string, number>,
+  anchorDate: string,
+  today: string,
+  beforeReset = false,
+): WeeklySummary | null {
+  const starts = weekStarts(anchorDate, today, beforeReset);
+  if (!starts.length) return null;
+  const seasonStart = gameDayOf(starts[0], anchorDate).seasonStart;
+  const weeks = weeklySeason(weekly, scores, anchorDate, seasonStart, today, beforeReset);
+  const week = weeks.find((w) => w.start === starts[0]) ?? null;
+  const lastStart = starts[1];
+  const lastWeek = lastStart
+    ? (weeks.find((w) => w.start === lastStart) ??
+      weeklySeason(weekly, scores, anchorDate, gameDayOf(lastStart, anchorDate).seasonStart, today, beforeReset).find((w) => w.start === lastStart) ??
+      null)
+    : null;
+  const best = starts.reduce<WeeklySummary["best"]>((b, start) => {
+    const p = weekPoints(weekly, scores, anchorDate, start, today).points;
+    return p !== null && (!b || p > b.points) ? { start, week: gameDayOf(start, anchorDate).week, points: p } : b;
+  }, null);
+  return { week, lastWeek, season: weeklyTotal(weeks), seasonStart, best };
+}
+
+/** Soma das semanas que já começaram contra as mesmas semanas do mês anterior. */
+export function weeklyTotal(weeks: WeeklyWeek[]): Comparison {
+  const started = weeks.filter((w) => !w.future);
+  return compare(sumOf(started.map((w) => w.current ?? undefined)), sumOf(started.map((w) => w.previous ?? undefined)));
+}

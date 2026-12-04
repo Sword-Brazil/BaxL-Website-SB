@@ -11,7 +11,8 @@ function contentKey(doc: UserSelections): string {
     Object.entries(m ?? {}).sort(([a], [b]) => a.localeCompare(b)),
   );
   const scores = Object.entries(doc.scores ?? {}).sort(([a], [b]) => a.localeCompare(b));
-  return JSON.stringify([[...doc.roster.ownedUniformIds].sort(), teams, equipment, doc.nickname ?? "", scores]);
+  const weekly = Object.entries(doc.weeklyScores ?? {}).sort(([a], [b]) => a.localeCompare(b));
+  return JSON.stringify([[...doc.roster.ownedUniformIds].sort(), teams, equipment, doc.nickname ?? "", scores, weekly]);
 }
 
 export const isEmptySelections = (doc: UserSelections) => contentKey(doc) === contentKey(emptySelections());
