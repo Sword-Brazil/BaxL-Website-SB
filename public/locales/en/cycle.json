@@ -22,7 +22,7 @@
   "freeMode": "BAL free mode",
   "legend": {
     "title": "Legend",
-    "owned": "Green mark: you own the agent (mark it in My roster).",
+    "owned": "Color portrait: you own the character; black and white: you don't (mark it in My roster).",
     "dim": "Faded: you don't own the agent.",
     "ctp": "Icon on the portrait corner: recommended CTP (type only for Meta).",
     "hero": "Blue frame: hero. Red: villain.",
@@ -106,6 +106,13 @@
       "QUA": "Wednesday"
     },
     "prevDay": "Previous day",
-    "nextDay": "Next day"
+    "nextDay": "Next day",
+    "baiGuide": "Who to use",
+    "baiGuideHint": "BAI soloers, leaders and supports",
+    "priority": {
+      "soloers": "Soloers",
+      "leaders": "Leaders",
+      "supports": "Supports"
+    }
   }
 }

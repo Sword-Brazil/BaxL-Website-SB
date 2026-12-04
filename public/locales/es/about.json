@@ -60,7 +60,7 @@
         "4": "Ver los 28 días: abre la BA clásica, con el ciclo entero.",
         "5": "Modo: en el PC, la BAX y la BAL van lado a lado; en el celular, toca para cambiar.",
         "6": "Requisitos (quién puede luchar) y Aturdir con (el efecto que aturde al jefe en la temporada).",
-        "7": "El equipo: Izquierda, Líder y Derecha. El Striker va en la foto redonda, el CTP en la esquina, Daño marca al causante de daño y ✓ indica que tienes al personaje.",
+        "7": "El equipo: Izquierda, Líder y Derecha. El Striker va en la foto redonda, el CTP en la esquina y Daño marca al causante de daño. Retrato a color: tienes al personaje; en blanco y negro: no lo tienes.",
         "8": "Recomendado, alternativas y Mi equipo: cambia de equipo sin salir del día.",
         "9": "Ver rotación: el orden de las habilidades del causante de daño.",
         "10": "Mi equipo: abre el armador para armar o editar tu equipo del día."
@@ -80,7 +80,7 @@
         "3": "Semanas: muestra solo una semana (S1 a S4) o todas.",
         "4": "Exportar: descarga la tabla del ciclo (completa, solo la Meta o solo tus equipos) para compartir en el grupo.",
         "5": "Limpiar equipos: borra los equipos que armaste (todos o de un modo). La plantilla y los CTP se quedan.",
-        "6": "Ayuda: qué significan los colores, la marca verde y el icono de CTP en los retratos.",
+        "6": "Ayuda: qué significan los colores, los retratos en blanco y negro y el icono de CTP.",
         "7": "Pestañas de la BA: vuelve a Hoy (BA nueva) cuando quieras."
       },
       "tips": {
@@ -103,7 +103,7 @@
       },
       "tips": {
         "1": "El líder con Ver rotación es el Causante de Daño: tócalo para ver cómo usar sus habilidades.",
-        "2": "Marca verde en el nombre = tienes el agente. Sin ella (y con el retrato apagado), marca el agente en Mi plantilla.",
+        "2": "Retrato a color = tienes el agente. Si está en blanco y negro, marca el agente en Mi plantilla.",
         "3": "¿No tienes a nadie de la Meta? Usa la Alternativa o Aplicar sugerencia en el armador."
       }
     },

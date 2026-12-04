@@ -60,7 +60,7 @@
         "4": "Ver os 28 dias: abre a BA clássica, com o ciclo inteiro.",
         "5": "Modo: no PC, a BAX e a BAL ficam lado a lado; no celular, toque para trocar.",
         "6": "Requisitos (quem pode lutar) e Atordoar com (o efeito que atordoa o chefe na temporada).",
-        "7": "A equipe: Esquerda, Líder e Direita. O Striker fica na foto redonda, o CTP no canto, Dano marca o causador de dano e ✓ mostra que você tem o personagem.",
+        "7": "A equipe: Esquerda, Líder e Direita. O Striker fica na foto redonda, o CTP no canto e Dano marca o causador de dano. Retrato colorido: você tem o personagem; em preto e branco: não tem.",
         "8": "Recomendada, alternativas e Minha equipe: troque de equipe sem sair do dia.",
         "9": "Ver rotação: a ordem das habilidades do causador de dano.",
         "10": "Minha equipe: abre o montador para montar ou editar a sua equipe do dia."
@@ -80,7 +80,7 @@
         "3": "Semanas: mostra só uma semana (S1 a S4) ou todas.",
         "4": "Exportar: baixa a tabela do ciclo (completa, só a Meta ou só as suas equipes) para mandar no grupo.",
         "5": "Limpar equipes: apaga as equipes que você montou (todas ou de um modo). O elenco e os CTPs ficam.",
-        "6": "Ajuda: o que significam as cores, a marca verde e o ícone de CTP nos retratos.",
+        "6": "Ajuda: o que significam as cores, os retratos em preto e branco e o ícone de CTP.",
         "7": "Abas da BA: volte para Hoje (BA nova) quando quiser."
       },
       "tips": {
@@ -103,7 +103,7 @@
       },
       "tips": {
         "1": "O líder com Ver rotação é o Causador de Dano: toque para ver como usar as habilidades dele.",
-        "2": "Marca verde no nome = você tem o agente. Sem ela (e com o retrato apagado), marque o agente em Meu elenco.",
+        "2": "Retrato colorido = você tem o agente. Em preto e branco, marque o agente em Meu elenco.",
         "3": "Não tem ninguém da Meta? Use a Alternativa ou Aplicar sugestão no montador."
       }
     },
