@@ -190,7 +190,8 @@
       "tips": {
         "1": "On reset day (Thursday) log twice: before and after 22:00.",
         "2": "No need to log normal BA: it's added to the total on its own.",
-        "3": "Green went up, red went down, always against the same day and week last month."
+        "3": "Green went up, red went down, always against the same day and week last month.",
+        "4": "Rather not log every day? Under \"How to log\", pick \"By week\": log only the week's total, see how it grew against the same week last month and export an image of the week or the month."
       }
     }
   }

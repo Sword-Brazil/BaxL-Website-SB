@@ -20,7 +20,7 @@ const SECTIONS: { id: GuideShotId; href: string; markers: number; tips: number; 
   { id: "roster", href: "/meu-elenco", markers: 8, tips: 2 },
   { id: "rotations", href: "/rotacoes", markers: 4, tips: 2 },
   { id: "stats", href: "/estatisticas", markers: 8, tips: 2 },
-  { id: "scores", href: "/minhas-pontuacoes", markers: 5, tips: 3 },
+  { id: "scores", href: "/minhas-pontuacoes", markers: 5, tips: 4 },
 ];
 
 const START_STEPS = [

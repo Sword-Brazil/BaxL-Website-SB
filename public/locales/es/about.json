@@ -190,7 +190,8 @@
       "tips": {
         "1": "En el día de reset (jueves) anota dos veces: antes y después de las 22h.",
         "2": "No hace falta anotar la BA normal: entra sola en el total.",
-        "3": "Verde subió, rojo bajó, siempre contra el mismo día y semana del mes anterior."
+        "3": "Verde subió, rojo bajó, siempre contra el mismo día y semana del mes anterior.",
+        "4": "¿No quieres anotar cada día? En \"Cómo anotar\", elige \"Por semana\": anota solo el total de la semana, mira la evolución contra la misma semana del mes anterior y exporta la imagen de la semana o del mes."
       }
     }
   }
