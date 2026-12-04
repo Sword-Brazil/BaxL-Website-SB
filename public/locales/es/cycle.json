@@ -107,11 +107,12 @@
     },
     "prevDay": "Día anterior",
     "nextDay": "Día siguiente",
-    "baiGuide": "Prioridad",
-    "baiGuideHint": "A quién usar en la BAI, en orden",
+    "baiGuide": "A quién usar",
+    "baiGuideHint": "Soladores, líderes y soportes de la BAI",
     "priority": {
-      "solo": "Soladores",
-      "support": "Soportes"
+      "soloers": "Soladores",
+      "leaders": "Líderes",
+      "supports": "Soportes"
     }
   }
 }

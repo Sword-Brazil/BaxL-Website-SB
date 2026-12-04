@@ -9,7 +9,7 @@
   },
   "clearFilters": "Clear filters",
   "owned": "{{owned}} of {{total}} agents",
-  "markAgent": "Mark all uniforms",
+  "markAgent": "Mark all",
   "unmarkAgent": "Unmark",
   "empty": "No agent found.",
   "localNote": "Your selections are saved on this device. Sign in to sync across devices.",
@@ -28,5 +28,6 @@
   "ctpTitle": "Equip CTPs",
   "ctpDrop": "Drag or tap a CTP to equip",
   "ctp2Optional": "CTP 2 (optional, to switch per day)",
-  "ctpArmed": "CTP selected: tap one of your characters to equip it."
+  "ctpArmed": "CTP selected: tap one of your characters to equip it.",
+  "uniformsOwned": "{{owned}} of {{total}} uniforms"
 }

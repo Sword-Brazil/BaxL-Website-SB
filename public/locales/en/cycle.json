@@ -107,11 +107,12 @@
     },
     "prevDay": "Previous day",
     "nextDay": "Next day",
-    "baiGuide": "Priority",
-    "baiGuideHint": "Who to use in BAI, in order",
+    "baiGuide": "Who to use",
+    "baiGuideHint": "BAI soloers, leaders and supports",
     "priority": {
-      "solo": "Soloers",
-      "support": "Supports"
+      "soloers": "Soloers",
+      "leaders": "Leaders",
+      "supports": "Supports"
     }
   }
 }

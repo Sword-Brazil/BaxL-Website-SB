@@ -328,15 +328,29 @@ function BaiSidePanel({ vm }: { vm: Vm }) {
   const { t } = useTranslation(["cycle", "common"]);
   const lang = useContentLang();
   const bai = vm.bai;
-  const lists = (["solo", "support"] as const)
-    .map((role) => ({
+  // Soladores: os causadores de dano das equipes da BAI (Recomendada primeiro). A lista "solo" da
+  // prioridade é a do Líder; os suportes ficam sem os que já aparecem como soladores.
+  const soloers = [...new Set((bai?.metaTeams ?? []).flatMap((team) => team.members.filter((m) => m.isDamageDealer).map((m) => m.uniformId)))];
+  const ctpOf = (uniformId: string) =>
+    [...(bai?.priority.support ?? []), ...(bai?.priority.solo ?? [])].find((p) => p.uniformId === uniformId)?.ctpId ??
+    bai?.metaTeams.flatMap((team) => team.members).find((m) => m.uniformId === uniformId)?.ctpId ??
+    null;
+  const ranked = (items: { rank: number; uniformId: string }[]) => [...items].sort((x, y) => x.rank - y.rank).map((p) => p.uniformId);
+  const leaders = ranked(bai?.priority.solo ?? []).filter((id) => !soloers.includes(id));
+  const supports = ranked(bai?.priority.support ?? []).filter((id) => !soloers.includes(id) && !leaders.includes(id));
+  const lists = (
+    [
+      ["soloers", soloers],
+      ["leaders", leaders],
+      ["supports", supports],
+    ] as const
+  )
+    .map(([role, ids]) => ({
       role,
-      items: [...(bai?.priority[role] ?? [])]
-        .sort((a, b) => a.rank - b.rank)
-        .flatMap((p) => {
-          const ref = vm.catalog.uniformById(p.uniformId);
-          return ref ? [{ ...p, ref }] : [];
-        }),
+      items: ids.flatMap((uniformId) => {
+        const ref = vm.catalog.uniformById(uniformId);
+        return ref ? [{ ref, ctpId: ctpOf(uniformId) }] : [];
+      }),
     }))
     .filter((l) => l.items.length);
   return (
@@ -358,7 +372,7 @@ function BaiSidePanel({ vm }: { vm: Vm }) {
           <FadeUp key={role} order={1 + li} delay={0.12} className="flex flex-col gap-2">
             <p className="text-[0.7rem] font-extrabold tracking-[0.08em] text-muted-foreground uppercase">{t(`cycle:todayView.priority.${role}`)}</p>
             <ol className="grid grid-cols-4 gap-2 sm:grid-cols-5 lg:grid-cols-4 xl:grid-cols-5">
-              {items.map(({ rank, ref, ctpId }) => {
+              {items.map(({ ref, ctpId }) => {
                 const missing = vm.hasRoster && !vm.isOwned(ref.uniform.id);
                 return (
                   <li key={ref.uniform.id} className="flex min-w-0 flex-col gap-1" title={ref.agent.name}>
@@ -367,7 +381,6 @@ function BaiSidePanel({ vm }: { vm: Vm }) {
                         // eslint-disable-next-line @next/next/no-img-element -- retrato do catálogo
                         <img src={ref.uniform.portrait} alt="" loading="lazy" decoding="async" className={cn("size-full object-cover", missing && "opacity-45 grayscale")} />
                       )}
-                      <span className="absolute top-0.5 left-0.5 rounded-sm bg-black/65 px-1 text-[0.6rem] font-bold text-white tabular-nums">{rank}</span>
                       {ctpId && <CtpBadge ctp={vm.catalog.ctpById(ctpId)} size="xs" className="absolute right-0.5 bottom-0.5" />}
                     </span>
                     <span className={cn("truncate text-center font-heading text-sm leading-tight", missing && "opacity-60")}>{ref.agent.name}</span>
@@ -378,7 +391,7 @@ function BaiSidePanel({ vm }: { vm: Vm }) {
           </FadeUp>
         ))}
         {!!bai?.bosses.length && (
-          <FadeUp order={3} delay={0.12} className="flex flex-col gap-2">
+          <FadeUp order={4} delay={0.12} className="flex flex-col gap-2">
             <p className="text-[0.7rem] font-extrabold tracking-[0.08em] text-muted-foreground uppercase">{t("cycle:bai.bosses")}</p>
             <ol className="flex flex-col gap-2">
               {bai.bosses.map((b) => (
@@ -398,7 +411,7 @@ function BaiSidePanel({ vm }: { vm: Vm }) {
             </ol>
           </FadeUp>
         )}
-        <FadeUp order={4} delay={0.12}>
+        <FadeUp order={5} delay={0.12}>
           <p className="flex items-start gap-1.5 rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground">
             <SwordsIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
             {t("cycle:bai.text")}
